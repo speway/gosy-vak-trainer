@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { Lora } from "next/font/google";
 import "./globals.css";
+
+const reading = Lora({ subsets: ["cyrillic", "latin"], variable: "--font-reading", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Экзаменариум — подготовка к ГОСам по психологии",
@@ -19,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="ru" className={`${GeistSans.variable} ${GeistMono.variable} ${reading.variable}`}>
       <body className={`${GeistSans.className} antialiased`}>{children}</body>
     </html>
   );

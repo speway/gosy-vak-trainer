@@ -1,0 +1,200 @@
+import * as React from "react";
+import { Brain, ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import type { StudyProps, Ticket, RateTicket, Rating } from "@/lib/trainer-types";
+import { shuffled } from "@/lib/trainer-utils";
+import { RatingButtons, SectionSelect, SeriesTitle } from "./StudyControls";
+
+export function CardsView({
+  data,
+  progress,
+  onRate,
+  initialTicket,
+}: StudyProps & { onRate: RateTicket; initialTicket: Ticket | null }) {
+  const [section, setSection] = React.useState("all");
+  const [filter, setFilter] = React.useState("all");
+  const [deck, setDeck] = React.useState(() =>
+    [...data.tickets].sort((a, b) => (progress.ratings[a.id] ?? 0) - (progress.ratings[b.id] ?? 0)),
+  );
+  const [current, setCurrent] = React.useState<Ticket | null>(initialTicket);
+  const [revealed, setRevealed] = React.useState(false);
+  const stage = React.useRef<HTMLElement>(null);
+  const queue = deck.filter((t) => {
+    const score = progress.ratings[t.id] ?? 0;
+    return (
+      (section === "all" || t.section === section) &&
+      (filter === "all" || (filter === "due" ? score < 3 : score === 0))
+    );
+  });
+  const index = current ? Math.max(0, queue.indexOf(current)) : 0;
+  const ticket = queue[index];
+  const completed = queue.filter((item) => progress.ratings[item.id] === 3).length;
+  function move(offset: number) {
+    setCurrent(queue[(index + offset + queue.length) % queue.length]);
+    setRevealed(false);
+    stage.current?.focus({ preventScroll: true });
+    stage.current?.scrollIntoView({ block: "start" });
+  }
+  function rateCurrent(score: Rating) {
+    if (!ticket || !revealed) return;
+    onRate(ticket, score);
+    move(1);
+  }
+  function reset() {
+    setCurrent(null);
+    setRevealed(false);
+  }
+  function handle(event: KeyboardEvent) {
+    if (!ticket) return;
+    if (event.code === "Space") {
+      if (event.target instanceof Element && event.target.closest("button,[role=button],a")) return;
+      event.preventDefault();
+      setRevealed((value) => !value);
+    }
+    if (revealed && /^[123]$/.test(event.key)) {
+      event.preventDefault();
+      rateCurrent(Number(event.key) as Rating);
+    }
+  }
+
+  return (
+    <section className="cards-layout">
+      <aside className="study-control-card">
+        <p className="eyebrow">Колода</p>
+        <SeriesTitle hint="Пробел — открыть, 1–3 — оценить" onKey={handle}>
+          {ticket ? `Карточка ${index + 1} из ${queue.length}` : "Колода пуста"}
+        </SeriesTitle>
+        <SectionSelect
+          sections={data.sections}
+          value={section}
+          onChange={(value) => {
+            setSection(value);
+            reset();
+          }}
+        />
+        <select
+          aria-label="Фильтр колоды"
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            reset();
+          }}
+        >
+          <option value="all">Все карточки</option>
+          <option value="due">К повторению и новые</option>
+          <option value="new">Только неизученные</option>
+        </select>
+        <Button
+          variant="outline"
+          disabled={queue.length < 2}
+          onClick={() => {
+            const next = shuffled(queue);
+            if (next[0] === ticket) next.reverse();
+            setDeck([...next, ...deck.filter((item) => !queue.includes(item))]);
+            reset();
+          }}
+        >
+          <Shuffle />
+          Перемешать колоду
+        </Button>
+        {filter === "all" && (
+          <div className="deck-progress">
+            <div>
+              <span>Освоено</span>
+              <strong>
+                {completed}/{queue.length}
+              </strong>
+            </div>
+            <Progress aria-label="Освоено в колоде" value={(completed / queue.length) * 100} />
+          </div>
+        )}
+      </aside>
+      {ticket ? (
+        <article
+          ref={stage}
+          tabIndex={-1}
+          aria-label={"Билет " + ticket.number}
+          className={`flashcard ${revealed ? "is-revealed" : ""}`}
+        >
+          <div className="flashcard-topline">
+            <span>Билет {String(ticket.number).padStart(2, "0")}</span>
+            <Badge variant="outline">{ticket.difficulty}</Badge>
+          </div>
+          {!revealed ? (
+            <div className="flashcard-front">
+              <p>{ticket.section}</p>
+              <h2>{ticket.title}</h2>
+              <div className="recall-prompt">
+                <Brain />
+                <span>
+                  Вспомните определение, авторов концепции, 3–5 ключевых тезисов и практический пример.
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="flashcard-back">
+              <p className="flashcard-summary">{ticket.summary}</p>
+              <ol>
+                {ticket.keyPoints.slice(0, 5).map((point, pointIndex) => (
+                  <li key={`${ticket.id}-card-${pointIndex}`}>
+                    <span>{pointIndex + 1}</span>
+                    {point}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          <div className="flashcard-footer">
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={queue.length < 2}
+              onClick={() => move(-1)}
+              aria-label="Предыдущая карточка"
+            >
+              <ChevronLeft />
+            </Button>
+            {revealed ? (
+              <RatingButtons onRate={rateCurrent} />
+            ) : (
+              <Button
+                onClick={() => {
+                  setRevealed(true);
+                  stage.current?.focus({ preventScroll: true });
+                }}
+              >
+                Показать ответ
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={queue.length < 2}
+              onClick={() => move(1)}
+              aria-label="Следующая карточка"
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+        </article>
+      ) : (
+        <div className="empty-state">
+          <h2>По этим условиям карточек нет</h2>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setFilter("all");
+              setSection("all");
+              reset();
+            }}
+          >
+            Все карточки
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}

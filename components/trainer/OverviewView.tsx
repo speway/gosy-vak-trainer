@@ -1,0 +1,182 @@
+import Image from "next/image";
+import column from "@/app/ionic.svg";
+import { ArrowRight, Brain, ChevronRight, Clock, Layers, Mic, Puzzle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import type { Mode, Ticket, StudyProps } from "@/lib/trainer-types";
+
+const modes = [
+  { id: "cards", icon: Layers, label: "Карточки", detail: "Вспомнить тезисы" },
+  { id: "quiz", icon: Brain, label: "Экспертный тест", detail: "Проверить знания" },
+  { id: "cases", icon: Puzzle, label: "Кейсы", detail: "Разобрать ситуацию" },
+  { id: "oral", icon: Mic, label: "Устный ответ", detail: "Ответить на время" },
+] as const;
+
+function lastWeek(days: string[]) {
+  const today = new Date();
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(today);
+    date.setUTCDate(today.getUTCDate() - 6 + i);
+    const key = date.toISOString().slice(0, 10);
+    return {
+      key,
+      label: date.toLocaleDateString("ru", { weekday: "short", timeZone: "UTC" }),
+      active: days.includes(key),
+    };
+  });
+}
+
+export function OverviewView({
+  data,
+  progress,
+  onModeChange,
+  onOpenTicket,
+}: StudyProps & {
+  onModeChange: (mode: Mode, ticket?: Ticket | null, section?: string) => void;
+  onOpenTicket: (ticket: Ticket) => void;
+}) {
+  const known = data.tickets.filter((ticket) => progress.ratings[ticket.id] === 3).length;
+  const learning = data.tickets.filter((ticket) => {
+    const rating = progress.ratings[ticket.id] ?? 0;
+    return rating > 0 && rating < 3;
+  }).length;
+  const nextTicket =
+    data.tickets.find((ticket) => progress.ratings[ticket.id] === 1) ??
+    data.tickets.find((ticket) => progress.ratings[ticket.id] === 2) ??
+    data.tickets.find((ticket) => !progress.ratings[ticket.id]) ??
+    data.tickets[0];
+  const percentage = Math.round((known / data.tickets.length) * 100);
+  const quizAccuracy = progress.quizAnswered
+    ? Math.round((progress.quizCorrect / progress.quizAnswered) * 100)
+    : 0;
+
+  const week = lastWeek(progress.studyDays);
+  return (
+    <div className="overview-stack">
+      <div className="overview-lead">
+        <section className="today-card">
+          <Image
+            className="column-art"
+            src={column}
+            alt=""
+            unoptimized
+            loading="eager"
+            width={310}
+            height={300}
+          />
+          <div className="today-copy">
+            <div className="ticket-kicker">
+              <span>Билет № {String(nextTicket.number).padStart(2, "0")}</span>
+              <Clock />
+              {nextTicket.estimatedMinutes} мин
+            </div>
+            <h2>{nextTicket.shortTitle || nextTicket.title}</h2>
+            <p>{nextTicket.section}</p>
+            <div className="hero-actions">
+              <Button onClick={() => onOpenTicket(nextTicket)}>
+                Открыть билет <ArrowRight />
+              </Button>
+              <Button variant="ghost" onClick={() => onModeChange("cards", nextTicket)}>
+                <Layers />К карточкам
+              </Button>
+            </div>
+          </div>
+        </section>
+        <section className="progress-card">
+          <div className="progress-title">
+            <h2>Мой прогресс</h2>
+            <strong>{percentage}%</strong>
+          </div>
+          <Progress aria-label="Доля освоенных билетов" value={percentage} />
+          <div className="metrics-row">
+            <div className="metric-box">
+              <strong>
+                {known}
+                <small> / {data.tickets.length}</small>
+              </strong>
+              Освоено
+            </div>
+            <div className="metric-box">
+              <strong>{learning}</strong>В работе
+            </div>
+            <div
+              className="metric-box"
+              title={`Верно ${progress.quizCorrect} из ${progress.quizAnswered}`}
+            >
+              <strong>{progress.quizAnswered ? quizAccuracy + "%" : "—"}</strong>Точность
+            </div>
+          </div>
+          <div className="week-title">
+            Дни занятий <b>{week.filter((d) => d.active).length} из 7</b>
+          </div>
+          <ol className="week">
+            {week.map((d) => (
+              <li key={d.key} className={d.active ? "studied" : ""} title={d.key}>
+                {d.label}
+                <span className="sr-only">{d.active ? " — было занятие" : " — без занятий"}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+      <section>
+        <h2>Режимы тренировки</h2>
+        <div className="mode-cards">
+          {modes.map(({ icon: Icon, id, label, detail }) => (
+            <button key={id} className="mode-card" onClick={() => onModeChange(id)}>
+              <Icon />
+              <strong>{label}</strong>
+              <span>{detail}</span>
+              <ChevronRight />
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="section-map" aria-labelledby="section-map-title">
+        <div className="section-heading-row">
+          <div>
+            <h2 id="section-map-title">Разделы программы</h2>
+          </div>
+          <Button variant="ghost" onClick={() => onModeChange("tickets")}>
+            Все билеты
+            <ArrowRight />
+          </Button>
+        </div>
+        <div className="section-grid">
+          {data.sections.map((section) => {
+            const sectionTickets = data.tickets.filter((ticket) => ticket.section === section.title);
+            const sectionKnown = sectionTickets.filter(
+              (ticket) => progress.ratings[ticket.id] === 3,
+            ).length;
+            const value = Math.round((sectionKnown / sectionTickets.length) * 100);
+            return (
+              <button
+                type="button"
+                className="section-card"
+                key={section.id}
+                onClick={() => onModeChange("tickets", null, section.title)}
+              >
+                <span className="section-number">{String(section.number).padStart(2, "0")}</span>
+                <span className="section-card-body">
+                  <strong>{section.title}</strong>
+                  <span>
+                    {section.ticketCount === 1
+                      ? "Билет " + section.ticketRange[0]
+                      : `Билеты ${section.ticketRange[0]}–${section.ticketRange[1]}`}{" "}
+                    · {sectionKnown}/{section.ticketCount} освоено
+                  </span>
+                  <Progress
+                    value={value}
+                    aria-label={`Прогресс раздела ${value}%`}
+                    className="section-progress-bar"
+                  />
+                </span>
+                <ChevronRight />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

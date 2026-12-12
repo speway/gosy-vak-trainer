@@ -1,27 +1,45 @@
+import Image from "next/image";
+import column from "@/app/ionic.svg";
 import { Suspense } from "react";
 import LoginForm from "./login-form";
 
 export const metadata = {
   title: "Вход — Экзаменариум",
-  description:
-    "Авторизация для доступа к закрытым материалам подготовки к ГОСам и ВАК",
+  description: "Авторизация для доступа к закрытым материалам подготовки к ГОСам и ВАК",
 };
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center p-4 bg-[#f8fafc] text-[#64748b]">
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#2563eb] text-white font-bold text-xl mb-3 animate-pulse">
+    <main className="login-page">
+      <div className="login-card">
+        <header>
+          <Image
+            className="column-art"
+            src={column}
+            alt=""
+            unoptimized
+            loading="eager"
+            width={310}
+            height={300}
+          />
+          <div className="brand-lockup">
+            <span className="brand-mark" aria-hidden>
               Э
-            </div>
-            <p className="text-sm">Загрузка формы входа...</p>
+            </span>
+            <h1>Экзаменариум</h1>
           </div>
-        </div>
-      }
-    >
-      <LoginForm />
-    </Suspense>
+          <p>Подготовка к ГОСам и ВАК по психологии</p>
+        </header>
+        <Suspense
+          fallback={
+            <p className="login-form" role="status">
+              Загружаем форму входа…
+            </p>
+          }
+        >
+          <LoginForm />
+        </Suspense>
+      </div>
+    </main>
   );
 }

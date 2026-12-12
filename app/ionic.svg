@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 300" fill="none" stroke="#d8edff">
+<defs>
+<pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" opacity=".36"/></pattern>
+<g id="scroll"><path d="M0-33C-43-33-49 32-6 32C27 32 32-16 3-19C-22-22-25 13-4 14C11 15 14-6 1-7C-7-8-9 2-3 3"/><path d="M0-29C-38-29-43 28-6 28C22 28 26-13 3-15C-16-17-20 10-4 10C5 10 9-2 1-3"/><circle r="3"/></g>
+<path id="groove" d="M0 310V173q6-21 12 0v137m-9 0V175q3-14 6 0v135"/>
+</defs>
+<path fill="url(#grid)" stroke="none" d="M0 0h310v300H0z"/>
+<g opacity=".36"><circle cx="202" cy="117" r="106"/><circle cx="202" cy="117" r="141"/><path d="M0 117h310M202 0v300M0 253L310 45M81 0v300M0 56h310" stroke-dasharray="5 5"/></g>
+<g transform="rotate(10 202 117)" stroke-width="1.35" opacity=".87">
+<path d="M80 53h244v9H80zM84 62l7 12h222l7-12M87 67h230M91 74v5h222v-5M114 84h176M113 88h178M133 94q69 14 138 0M138 99q64 13 128 0M143 108q59 10 118 0M143 112q59 10 118 0"/>
+<use href="#scroll" x="114" y="117"/><use href="#scroll" transform="translate(290 117) scale(-1 1)"/>
+<path d="M140 124q62 12 124 0M137 130q65 11 130 0M135 136q67 11 134 0M133 141q69 10 138 0M134 148h136v6H134zM140 155v155M264 155v155"/>
+<use href="#groove" x="143"/><use href="#groove" x="158"/><use href="#groove" x="173"/><use href="#groove" x="188"/><use href="#groove" x="203"/><use href="#groove" x="218"/><use href="#groove" x="233"/><use href="#groove" x="248"/>
+</g></svg>
