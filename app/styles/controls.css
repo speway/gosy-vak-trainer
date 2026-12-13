@@ -10,15 +10,15 @@
   position: absolute;
   width: 18px;
   left: 13px;
-  color: #52647b;
+  color: var(--muted-foreground);
   pointer-events: none;
 }
 .search-field input,
 .login-input input {
   height: 46px;
   padding-inline: 40px 44px;
-  background: white;
-  border: 1px solid #8291a6;
+  background: var(--paper);
+  border: 1px solid var(--input);
   font-size: 0.9375rem;
 }
 .search-clear-button,
@@ -27,13 +27,13 @@
   place-items: center;
   position: absolute;
   right: 1px;
-  color: #475569;
+  color: var(--muted-foreground);
   border-radius: 9px;
 }
 .search-clear-button:hover,
 .login-input button:hover {
   background: var(--accent);
-  color: #1d4ed8;
+  color: var(--primary);
 }
 .search-clear-button svg,
 .login-input button svg {
@@ -50,7 +50,7 @@
   font-weight: 600;
 }
 .result-line button {
-  color: #1d4ed8;
+  color: var(--primary);
   font-size: 0.825rem;
 }
 .study-control-card > select,
@@ -78,7 +78,7 @@
 }
 .know-button,
 .know-button:hover {
-  background: #047857;
+  background: #175b3e;
   color: white;
 }
 .case-filters {
@@ -142,25 +142,34 @@
   gap: 8px;
   margin: 12px 0;
   padding: 14px;
-  background: #fff1f2;
-  color: #9f1239;
+  background: color-mix(in srgb, var(--destructive) 8%, var(--paper));
+  color: var(--destructive);
   font-weight: 600;
   border-radius: 10px;
 }
 .timer-panel button[data-slot="button"][disabled] {
   opacity: 1;
-  background: #475569;
+  background: var(--muted-foreground);
 }
 .timer-end {
-  border: 1px solid #be123c;
+  border: 1px solid var(--destructive);
 }
 .source-table-row [data-slot="badge"] {
   border-radius: 8px;
   justify-content: flex-start;
-  background: #f1f5f9;
+  background: var(--muted);
   padding: 6px 10px;
   line-height: 1.55;
 }
 .source-label {
   display: none;
+}
+
+.rating-buttons button:is(:hover, [aria-pressed="true"]) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.rating-buttons button:last-child:is(:hover, [aria-pressed="true"]) {
+  background: var(--green);
+  color: var(--primary-foreground);
 }

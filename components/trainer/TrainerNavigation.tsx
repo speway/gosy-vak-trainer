@@ -3,6 +3,8 @@ import {
   Brain,
   Layers,
   LayoutDashboard,
+  Moon,
+  Sun,
   LogOut,
   Mic,
   Puzzle,
@@ -40,7 +42,9 @@ const NAV_ITEMS: {
   { id: "sources", label: "Источники и качество", shortLabel: "Источники", icon: ShieldCheck },
 ];
 
-const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.id !== "overview" && item.id !== "sources");
+const MOBILE_NAV_ITEMS = NAV_ITEMS.filter(
+  (item) => item.id !== "overview" && item.id !== "sources",
+);
 
 const MODE_META: Record<Mode, { eyebrow: string; title: string; description: string }> = {
   overview: {
@@ -76,7 +80,8 @@ const MODE_META: Record<Mode, { eyebrow: string; title: string; description: str
   sources: {
     eyebrow: "Научная база",
     title: "Источники и качество",
-    description: "Какие учебники и первоисточники лежат в основе заданий, а где нужна ручная сверка.",
+    description:
+      "Какие учебники и первоисточники лежат в основе заданий, а где нужна ручная сверка.",
   },
 };
 
@@ -162,6 +167,27 @@ export function TrainerNavigation({
           <span>70 билетов · 35 кейсов</span>
           <span>39 экспертных заданий</span>
         </div>
+        <button
+          className="theme-switch"
+          aria-label="Переключить тему"
+          onClick={() => {
+            const root = document.documentElement;
+            const theme = root.dataset.theme === "night-study" ? "hall" : "night-study";
+            root.dataset.theme = theme;
+            try {
+              localStorage.setItem("examarium-theme", theme);
+            } catch {
+              // Keep the theme for this page when storage is disabled.
+            }
+          }}
+        >
+          <span>
+            <Moon /> Тёмная тема
+          </span>
+          <span>
+            <Sun /> Светлая тема
+          </span>
+        </button>
         <div className="sidebar-auth-row">
           <button onClick={onLogout} aria-label="Выйти">
             <LogOut />
@@ -190,7 +216,11 @@ export function MobileNavigation({
   return (
     <>
       <div className="mobile-topbar">
-        <button onClick={() => onModeChange("overview")} className="brand-lockup" aria-label="Обзор">
+        <button
+          onClick={() => onModeChange("overview")}
+          className="brand-lockup"
+          aria-label="Обзор"
+        >
           <span className="brand-mark">Э</span>
           <strong>Экзаменариум</strong>
         </button>

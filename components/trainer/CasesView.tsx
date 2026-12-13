@@ -2,7 +2,12 @@ import * as React from "react";
 import { AlertTriangle, CheckCircle2, ChevronRight, ChevronLeft, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import type { StudyProps } from "@/lib/trainer-types";
 import { SearchField } from "./StudyControls";
 
@@ -25,30 +30,33 @@ function CaseDraft({ caseId }: { caseId: string }) {
     }
   }
   return (
-    <section className="draft">
-      <label htmlFor="draft">Моё решение</label>
-      <textarea
-        id="draft"
-        rows={6}
-        value={draft.text}
-        onChange={(e) => update(e.target.value)}
-        placeholder="Гипотеза, аргументы, дальнейшие шаги…"
-        aria-describedby="draft-info"
-      />
-      <div className="result-line">
-        <span>Символов — {Array.from(draft.text).length}</span>
-        <Button variant="ghost" disabled={!draft.text} onClick={() => update("")}>
-          Очистить черновик
-        </Button>
+    <details className="scratchpad">
+      <summary>Черновик гипотезы</summary>
+      <div className="draft">
+        <label htmlFor="draft">Моё решение</label>
+        <textarea
+          id="draft"
+          rows={6}
+          value={draft.text}
+          onChange={(e) => update(e.target.value)}
+          placeholder="Гипотеза, аргументы, дальнейшие шаги…"
+          aria-describedby="draft-info"
+        />
+        <div className="result-line">
+          <span>Символов — {Array.from(draft.text).length}</span>
+          <Button variant="ghost" disabled={!draft.text} onClick={() => update("")}>
+            Очистить черновик
+          </Button>
+        </div>
+        <p id="draft-info" role="status">
+          {draft.error
+            ? "Хранилище недоступно. Скопируйте текст перед переходом."
+            : draft.text
+              ? "Сохранено в этом браузере"
+              : "Черновик сохраняется на этом устройстве"}
+        </p>
       </div>
-      <p id="draft-info" role="status">
-        {draft.error
-          ? "Хранилище недоступно. Скопируйте текст перед переходом."
-          : draft.text
-            ? "Сохранено в этом браузере"
-            : "Черновик сохраняется на этом устройстве"}
-      </p>
-    </section>
+    </details>
   );
 }
 
@@ -226,8 +234,8 @@ export function CasesView({
                 <div className="archive-warning">
                   <AlertTriangle />
                   <p>
-                    Это материал исходного сборника, а не единственно верный ответ. Проверяйте логику,
-                    этику и актуальность методов.
+                    Это материал исходного сборника, а не единственно верный ответ. Проверяйте
+                    логику, этику и актуальность методов.
                   </p>
                 </div>
                 <div className="archive-solution answer-prose">

@@ -29,6 +29,11 @@ export default function LoginPage() {
             <h1>Экзаменариум</h1>
           </div>
           <p>Подготовка к ГОСам и ВАК по психологии</p>
+          <ul>
+            {["70 билетов", "35 кейсов", "7 режимов", "Устная симуляция"].map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </header>
         <Suspense
           fallback={

@@ -11,7 +11,7 @@
 [data-sidebar="sidebar"] [data-sidebar="group-label"],
 .brand-lockup small,
 .sidebar-note span {
-  color: #b3c2da;
+  color: #c7bdb5;
   font-size: 0.75rem;
 }
 [data-sidebar="sidebar"] [data-sidebar="group-label"] {
@@ -25,7 +25,7 @@
   padding: 0 12px;
   gap: 12px;
   border-radius: 10px;
-  color: #d4ddeb;
+  color: #ebe3d9;
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -38,15 +38,15 @@
 [data-sidebar="sidebar"] [data-sidebar="menu-button"]:hover,
 .sidebar-auth-row button:hover {
   color: white;
-  background: #22304b;
+  background: #38343b;
 }
 [data-sidebar="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
   background: var(--primary);
-  color: white;
+  color: var(--primary-foreground);
   font-weight: 600;
 }
 [data-sidebar="sidebar"] [data-sidebar="menu-badge"] {
-  background: #263650;
+  background: #37333b;
   color: white;
   border-radius: 6px;
   right: 10px;
@@ -54,7 +54,7 @@
   font-size: 0.75rem;
 }
 [data-sidebar="menu-button"][data-active="true"] + [data-sidebar="menu-badge"] {
-  background: #173d99;
+  background: #42212b;
 }
 .sidebar-brand {
   min-height: 94px;
@@ -84,7 +84,7 @@
 }
 .brand-mark {
   background: var(--primary);
-  color: white;
+  color: var(--primary-foreground);
   font:
     700 1.5rem var(--font-reading),
     Georgia,
@@ -106,7 +106,7 @@
 }
 .sidebar-auth-row {
   justify-content: space-between;
-  color: #d4ddeb;
+  color: #ebe3d9;
   padding: 0 6px 6px;
   font-size: 0.875rem;
 }
@@ -139,7 +139,7 @@
   margin-bottom: 24px;
 }
 .eyebrow {
-  color: #1d4ed8;
+  color: var(--primary);
   font-size: 0.75rem;
   line-height: 1.45;
   letter-spacing: 0.09em;
@@ -155,4 +155,52 @@
   color: var(--muted-foreground);
   font-size: 0.965rem;
   margin-top: 7px;
+}
+
+.theme-switch {
+  margin: 0 6px;
+  color: #f5e9d7;
+  border-radius: 10px;
+}
+.theme-switch:hover {
+  background: #393540;
+  color: white;
+}
+.theme-switch span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-inline: 12px;
+}
+.theme-switch svg {
+  width: 18px;
+}
+[data-theme="hall"] .theme-switch span:last-child,
+[data-theme="night-study"] .theme-switch span:first-child {
+  display: none;
+}
+.page-heading {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+}
+.page-heading .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  background: var(--gold);
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
+[data-collapsible="icon"] .theme-switch span {
+  font-size: 0;
+  gap: 0;
+  justify-content: center;
+}
+[data-theme="night-study"] .today-card {
+  background: linear-gradient(120deg, #292231, #5d2633);
+}
+[data-theme="night-study"] .ticket-kicker {
+  color: var(--gold);
 }

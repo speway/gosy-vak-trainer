@@ -1,3 +1,4 @@
+import { useReviewQueue } from "@/hooks/use-review-queue";
 import Image from "next/image";
 import column from "@/app/ionic.svg";
 import { ArrowRight, Brain, ChevronRight, Clock, Layers, Mic, Puzzle } from "lucide-react";
@@ -40,11 +41,12 @@ export function OverviewView({
     const rating = progress.ratings[ticket.id] ?? 0;
     return rating > 0 && rating < 3;
   }).length;
+  const isDue = useReviewQueue(progress);
+  const due = data.tickets
+    .filter((ticket) => isDue(ticket.id))
+    .sort((a, b) => (progress.reviewAt?.[a.id] ?? 0) - (progress.reviewAt?.[b.id] ?? 0));
   const nextTicket =
-    data.tickets.find((ticket) => progress.ratings[ticket.id] === 1) ??
-    data.tickets.find((ticket) => progress.ratings[ticket.id] === 2) ??
-    data.tickets.find((ticket) => !progress.ratings[ticket.id]) ??
-    data.tickets[0];
+    due[0] ?? data.tickets.find((ticket) => !progress.ratings[ticket.id]) ?? data.tickets[0];
   const percentage = Math.round((known / data.tickets.length) * 100);
   const quizAccuracy = progress.quizAnswered
     ? Math.round((progress.quizCorrect / progress.quizAnswered) * 100)
@@ -85,9 +87,16 @@ export function OverviewView({
         <section className="progress-card">
           <div className="progress-title">
             <h2>Мой прогресс</h2>
-            <strong>{percentage}%</strong>
+            <strong
+              className="mastery-ring"
+              style={{
+                background: `conic-gradient(var(--green) ${percentage}%, var(--border) 0)`,
+              }}
+            >
+              <span>{percentage}%</span>
+            </strong>
           </div>
-          <Progress aria-label="Доля освоенных билетов" value={percentage} />
+
           <div className="metrics-row">
             <div className="metric-box">
               <strong>
@@ -117,6 +126,20 @@ export function OverviewView({
               </li>
             ))}
           </ol>
+          <div className="week-title">
+            Что повторить сегодня <b>{due.length}</b>
+          </div>
+          {due.length ? (
+            <div className="review-list">
+              {due.map((ticket) => (
+                <button key={ticket.id} onClick={() => onModeChange("cards", ticket)}>
+                  № {ticket.number} · {ticket.shortTitle || ticket.title}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <small>На сегодня повторений нет</small>
+          )}
         </section>
       </div>
       <section>
@@ -144,7 +167,9 @@ export function OverviewView({
         </div>
         <div className="section-grid">
           {data.sections.map((section) => {
-            const sectionTickets = data.tickets.filter((ticket) => ticket.section === section.title);
+            const sectionTickets = data.tickets.filter(
+              (ticket) => ticket.section === section.title,
+            );
             const sectionKnown = sectionTickets.filter(
               (ticket) => progress.ratings[ticket.id] === 3,
             ).length;

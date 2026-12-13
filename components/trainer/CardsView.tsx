@@ -1,3 +1,4 @@
+import { useReviewQueue } from "@/hooks/use-review-queue";
 import * as React from "react";
 import { Brain, ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ export function CardsView({
 }: StudyProps & { onRate: RateTicket; initialTicket: Ticket | null }) {
   const [section, setSection] = React.useState("all");
   const [filter, setFilter] = React.useState("all");
+  const isDue = useReviewQueue(progress);
+  const [session, setSession] = React.useState<Record<string, Rating>>({});
   const [deck, setDeck] = React.useState(() =>
     [...data.tickets].sort((a, b) => (progress.ratings[a.id] ?? 0) - (progress.ratings[b.id] ?? 0)),
   );
@@ -25,7 +28,7 @@ export function CardsView({
     const score = progress.ratings[t.id] ?? 0;
     return (
       (section === "all" || t.section === section) &&
-      (filter === "all" || (filter === "due" ? score < 3 : score === 0))
+      (filter === "all" || (filter === "due" ? score === 0 || isDue(t.id) : score === 0))
     );
   });
   const index = current ? Math.max(0, queue.indexOf(current)) : 0;
@@ -39,6 +42,7 @@ export function CardsView({
   }
   function rateCurrent(score: Rating) {
     if (!ticket || !revealed) return;
+    setSession((previous) => ({ ...previous, [ticket.id]: score }));
     onRate(ticket, score);
     move(1);
   }
@@ -63,9 +67,12 @@ export function CardsView({
     <section className="cards-layout">
       <aside className="study-control-card">
         <p className="eyebrow">Колода</p>
-        <SeriesTitle hint="Пробел — открыть, 1–3 — оценить" onKey={handle}>
+        <SeriesTitle hint="Пробел — перевернуть · 1 / 2 / 3 — оценить" onKey={handle}>
           {ticket ? `Карточка ${index + 1} из ${queue.length}` : "Колода пуста"}
         </SeriesTitle>
+        <span className="session-count">
+          Освоено за сессию · {Object.values(session).filter((score) => score === 3).length}
+        </span>
         <SectionSelect
           sections={data.sections}
           value={section}
@@ -122,19 +129,19 @@ export function CardsView({
             <span>Билет {String(ticket.number).padStart(2, "0")}</span>
             <Badge variant="outline">{ticket.difficulty}</Badge>
           </div>
-          {!revealed ? (
-            <div className="flashcard-front">
+          <div className="flip-stage" key={ticket.id}>
+            <div className="flashcard-front" inert={revealed}>
               <p>{ticket.section}</p>
               <h2>{ticket.title}</h2>
               <div className="recall-prompt">
                 <Brain />
                 <span>
-                  Вспомните определение, авторов концепции, 3–5 ключевых тезисов и практический пример.
+                  Вспомните определение, авторов концепции, 3–5 ключевых тезисов и практический
+                  пример.
                 </span>
               </div>
             </div>
-          ) : (
-            <div className="flashcard-back">
+            <div className="flashcard-back" inert={!revealed}>
               <p className="flashcard-summary">{ticket.summary}</p>
               <ol>
                 {ticket.keyPoints.slice(0, 5).map((point, pointIndex) => (
@@ -145,8 +152,18 @@ export function CardsView({
                 ))}
               </ol>
             </div>
+          </div>
+          {revealed && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setRevealed(false);
+                stage.current?.focus({ preventScroll: true });
+              }}
+            >
+              Вернуться к вопросу
+            </Button>
           )}
-
           <div className="flashcard-footer">
             <Button
               variant="ghost"

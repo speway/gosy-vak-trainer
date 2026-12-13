@@ -75,7 +75,7 @@
   }
   .mobile-topbar,
   .mobile-bottom-nav {
-    background: white;
+    background: var(--paper);
     z-index: 20;
   }
   .mobile-topbar {
@@ -93,7 +93,7 @@
     font-size: 1.3rem;
   }
   .mobile-menu-button {
-    color: #1d4ed8;
+    color: var(--primary);
     font-size: 0.875rem;
     font-weight: 600;
     gap: 6px;
@@ -117,7 +117,7 @@
     min-height: 54px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #475569;
+    color: var(--muted-foreground);
     border-radius: 10px;
   }
   .mobile-bottom-nav svg {
@@ -125,8 +125,8 @@
     height: 21px;
   }
   .mobile-bottom-nav .is-active {
-    color: #1d4ed8;
-    background: #eaf1ff;
+    color: var(--primary);
+    background: var(--accent);
   }
   .study-control-card,
   .case-index,
@@ -138,10 +138,6 @@
   }
 }
 @media (max-width: 760px) {
-  .keyboard-hint {
-    display: none;
-  }
-
   .overview-lead,
   .section-grid,
   .cards-layout,
@@ -188,7 +184,7 @@
     padding: 0;
     border: none;
     background: transparent;
-    color: #475569;
+    color: var(--muted-foreground);
     font-size: 0.8rem;
     margin: 0;
     gap: 8px;
@@ -321,7 +317,7 @@
     gap: 10px;
     border: 1px solid var(--line);
     border-radius: 14px;
-    background: white;
+    background: var(--paper);
     font-size: 0.9rem;
   }
   .source-label {

@@ -93,6 +93,8 @@ export type AdvancedQuizBank = {
 };
 
 export type ProgressState = {
+  oralReview?: Record<string, { checks: boolean[]; confidence: Rating }>;
+  reviewAt?: Partial<Record<string, number>>;
   ratings: Record<string, 0 | 1 | 2 | 3>;
   solvedCases: string[];
   quizCorrect: number;

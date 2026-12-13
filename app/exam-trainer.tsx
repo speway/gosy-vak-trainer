@@ -1,4 +1,6 @@
 "use client";
+
+import { useReviewQueue } from "@/hooks/use-review-queue";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, RefreshCw } from "lucide-react";
@@ -98,8 +100,9 @@ export default function ExamTrainer() {
     };
   }, []);
 
+  const isDue = useReviewQueue(progress);
   const dueCount = data
-    ? data.tickets.filter((ticket) => (progress.ratings[ticket.id] ?? 0) < 3).length
+    ? data.tickets.filter((ticket) => !progress.ratings[ticket.id] || isDue(ticket.id)).length
     : 0;
   const handleLogout = async () => {
     try {

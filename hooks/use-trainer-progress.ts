@@ -28,6 +28,8 @@ function parseProgressSnapshot(raw: string | null): ProgressState {
   try {
     const parsed = JSON.parse(raw) as Partial<ProgressState>;
     return {
+      oralReview: parsed.oralReview ?? {},
+      reviewAt: parsed.reviewAt ?? {},
       ratings: parsed.ratings ?? {},
       solvedCases: Array.isArray(parsed.solvedCases) ? parsed.solvedCases : [],
       quizCorrect: Number(parsed.quizCorrect) || 0,
@@ -77,9 +79,16 @@ export function useTrainerProgress() {
   }, []);
 
   const rateTicket = React.useCallback(
-    (ticket: Ticket, rating: 1 | 2 | 3) => {
+    (ticket: Ticket, rating: 1 | 2 | 3, checks?: boolean[]) => {
       saveProgress((current) => ({
         ...current,
+        oralReview: checks
+          ? { ...current.oralReview, [ticket.id]: { checks, confidence: rating } }
+          : current.oralReview,
+        reviewAt: {
+          ...current.reviewAt,
+          [ticket.id]: rating === 3 ? undefined : Date.now() + (rating === 1 ? 1 : 3) * 86400000,
+        },
         ratings: { ...current.ratings, [ticket.id]: rating },
         studyDays: markStudyDay(current),
       }));

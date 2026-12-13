@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import type { StudyProps, Ticket, RateTicket } from "@/lib/trainer-types";
+import type { StudyProps, Ticket, Rating } from "@/lib/trainer-types";
 import { SectionSelect, RatingButtons } from "./StudyControls";
 
 function formatTimer(seconds: number) {
@@ -23,7 +23,7 @@ function formatTimer(seconds: number) {
 
 type OralProps = StudyProps & {
   initialTicket: Ticket | null;
-  onRate: RateTicket;
+  onRate: (ticket: Ticket, rating: Rating, checks: boolean[]) => void;
   onOpenTicket: (ticket: Ticket) => void;
 };
 
@@ -46,7 +46,11 @@ export function OralView({ data, initialTicket, ...props }: OralProps) {
     <>
       <div className="oral-filters">
         <SectionSelect sections={data.sections} value={section} onChange={setSection} />
-        <select aria-label="Статус билета" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          aria-label="Статус билета"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="all">Любой статус</option>
           <option value="new">Только неизученные</option>
         </select>
@@ -99,11 +103,13 @@ function Rehearsal({
   plan: string;
   onPlan: (text: string) => void;
 }) {
-  const [duration, setDuration] = React.useState(180);
-  const [secondsLeft, setSecondsLeft] = React.useState(180);
+  const [preset, setPreset] = React.useState(900);
+  const [duration, setDuration] = React.useState(900);
+  const [secondsLeft, setSecondsLeft] = React.useState(900);
   const [running, setRunning] = React.useState(false);
   const [showPlan, setShowPlan] = React.useState(false);
-  const [checks, setChecks] = React.useState<boolean[]>([false, false, false, false]);
+  const review = progress.oralReview?.[ticket.id];
+  const [checks, setChecks] = React.useState(review?.checks ?? [false, false, false]);
 
   const activelyRunning = running && secondsLeft > 0;
   const deadline = React.useRef(0);
@@ -119,20 +125,23 @@ function Rehearsal({
     if (!running) deadline.current = Date.now() + secondsLeft * 1000;
     setRunning(!running);
   }
-  const resetTimer = (nextDuration = duration) => {
+  const resetTimer = (nextDuration = preset) => {
     setRunning(false);
+    setDuration(nextDuration);
     setSecondsLeft(nextDuration);
   };
 
-  const checklist = [
-    "Дал определение и очертил предмет",
-    "Назвал авторов, подходы или классификации",
-    "Привёл исследование, механизм или пример",
-    "Сделал вывод и связал тему с практикой",
-  ];
+  const checklist = ["Введение и тезис", "Теоретическая база / авторы", "Методика и вывод"];
+
+  function extendTimer() {
+    if (activelyRunning) deadline.current += 120000;
+    else setRunning(false);
+    setDuration(duration + 120);
+    setSecondsLeft(secondsLeft + 120);
+  }
 
   const completion = checks.filter(Boolean).length;
-  const rating = progress.ratings[ticket.id] ?? 0;
+  const rating = review?.confidence ?? 0;
 
   return (
     <section className="oral-layout">
@@ -153,17 +162,29 @@ function Rehearsal({
         <h2>{ticket.title}</h2>
         <div className="timer-panel">
           <div className={`timer-digits ${secondsLeft === 0 ? "is-finished" : ""}`}>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="55" stroke="var(--border)" />
+              <circle
+                cx="60"
+                cy="60"
+                r="55"
+                pathLength="100"
+                stroke="var(--primary)"
+                strokeDasharray="100"
+                strokeDashoffset={100 * (1 - secondsLeft / duration)}
+              />
+            </svg>
             {formatTimer(secondsLeft)}
           </div>
           <div className="timer-presets" role="group" aria-label="Продолжительность ответа">
-            {[90, 180, 300].map((value) => (
+            {[90, 180, 300, 900].map((value) => (
               <button
                 type="button"
-                className={duration === value ? "is-active" : ""}
+                className={preset === value ? "is-active" : ""}
                 key={value}
-                aria-pressed={duration === value}
+                aria-pressed={preset === value}
                 onClick={() => {
-                  setDuration(value);
+                  setPreset(value);
                   resetTimer(value);
                 }}
               >
@@ -172,6 +193,9 @@ function Rehearsal({
             ))}
           </div>
           <div className="timer-actions">
+            <Button variant="outline" onClick={extendTimer}>
+              +2 мин
+            </Button>
             <Button
               className="action-primary timer-main-button"
               onClick={toggleTimer}
@@ -235,8 +259,8 @@ function Rehearsal({
       <aside className="oral-review">
         <div>
           <p className="eyebrow">Самопроверка</p>
-          <h2>{completion}/4 пункта</h2>
-          <Progress aria-label="Пункты самопроверки" value={completion * 25} />
+          <h2>{completion}/3 пункта</h2>
+          <Progress aria-label="Пункты самопроверки" value={(completion / 3) * 100} />
         </div>
         <div className="oral-checklist">
           {checklist.map((item, index) => (
@@ -257,8 +281,11 @@ function Rehearsal({
           ))}
         </div>
         <div className="oral-rating">
-          <span>Итоговая оценка</span>
-          <RatingButtons rating={rating} onRate={(value) => onRate(ticket, value)} />
+          <span>Уверенность по чек-листу</span>
+          <small>
+            Выберите оценку, чтобы сохранить отмеченные пункты и обновить статус билета.
+          </small>
+          <RatingButtons rating={rating} onRate={(value) => onRate(ticket, value, checks)} />
         </div>
       </aside>
     </section>

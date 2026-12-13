@@ -55,12 +55,10 @@ export default function LoginForm() {
   return (
     <form className="login-form" onSubmit={handleSubmit}>
       <h2>Вход в тренажёр</h2>
-      {error && (
-        <div role="alert">
-          <AlertCircle />
-          {error}
-        </div>
-      )}
+      <div role="alert">
+        {error && <AlertCircle />}
+        {error}
+      </div>
       <label htmlFor="username">Логин</label>
       <div className="login-input">
         <User />

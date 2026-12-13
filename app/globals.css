@@ -26,41 +26,61 @@
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #50617a;
-  --accent: #eff6ff;
-  --accent-foreground: #1d4ed8;
-  --destructive: #b91c1c;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #3b82f6;
+  color-scheme: light;
+  --background: #f7f4ee;
+  --card: #fffcf7;
+  --foreground: #171c26;
+  --border: #e3ddd0;
+  --primary: #7c2d36;
+  --primary-foreground: #fffcf7;
+  --gold: #b07d2b;
+  --green: #1f6e4c;
+  --muted: #f1ece3;
+  --muted-foreground: #625e58;
+  --ink-soft: #423e3b;
+  --destructive: #a02236;
+  --sidebar: #191c26;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: color-mix(in srgb, var(--primary) 8%, var(--card));
+  --accent-foreground: var(--primary);
+  --input: color-mix(in srgb, var(--foreground) 38%, var(--card));
+  --ring: var(--primary);
   --radius: 0.85rem;
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
+  --sidebar-foreground: #f0ece3;
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #3b82f6;
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #36343a;
+  --sidebar-accent-foreground: #fffcf7;
+  --sidebar-border: #ffffff20;
+  --sidebar-ring: #e3b463;
   --ink: var(--foreground);
-  --ink-soft: #334155;
   --paper: var(--card);
   --canvas: var(--background);
   --line: var(--border);
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
   --shadow-lg: 0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="night-study"] {
+  color-scheme: dark;
+  --background: #101218;
+  --card: #181c25;
+  --foreground: #f0ece3;
+  --border: #282e3d;
+  --primary: #e06c75;
+  --primary-foreground: #101218;
+  --gold: #e3b463;
+  --green: #4ebe8e;
+  --muted: #242935;
+  --muted-foreground: #b7b7c1;
+  --ink-soft: #dbd6cf;
+  --destructive: #ff939c;
+  --sidebar: #141720;
 }
 
 @theme inline {

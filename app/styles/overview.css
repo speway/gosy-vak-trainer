@@ -32,7 +32,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(115deg, #1947b8, var(--primary));
+  background: linear-gradient(115deg, #501d29, #822f3d);
   color: white;
 }
 .today-card,
@@ -43,7 +43,7 @@
 .today-card {
   display: grid;
   align-items: center;
-  box-shadow: 0 6px 16px #1d4ed815;
+  box-shadow: 0 6px 16px #27121814;
 }
 .column-art {
   position: absolute;
@@ -54,7 +54,8 @@
   object-fit: cover;
   object-position: 85% 100%;
   z-index: -1;
-  opacity: 0.72;
+  opacity: 0.45;
+  filter: sepia(1);
   mask-image: linear-gradient(to right, transparent 4%, black 62%);
   pointer-events: none;
 }
@@ -80,7 +81,7 @@
   padding: 5px 10px;
   border-radius: 7px;
   border: 1px solid #ffffff60;
-  background: #143d9b60;
+  background: #37132280;
   font-weight: 650;
 }
 .today-copy h2 {
@@ -95,7 +96,7 @@
 .today-copy p {
   font-size: 0.95rem;
   max-width: 68%;
-  color: #f1f5ff;
+  color: #f8e9dc;
 }
 .hero-actions {
   margin-top: 26px;
@@ -103,25 +104,25 @@
   flex-wrap: wrap;
 }
 .hero-actions button[data-variant="default"] {
-  background: white;
-  color: #163c9b;
+  background: #fffcf7;
+  color: #601e2b;
   padding-inline: 18px;
 }
 .hero-actions button[data-variant="default"]:hover {
-  background: #e0ecff;
+  background: #f6dfb2;
 }
 .hero-actions button[data-variant="ghost"] {
   color: white;
-  background: #153da04d;
+  background: #37132195;
 }
 .hero-actions button[data-variant="ghost"]:hover {
-  background: #143897;
+  background: #35111d;
 }
 .progress-card,
 .mode-card,
 .section-card {
-  background: white;
-  border: 1px solid #dbe3ee;
+  background: var(--paper);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
 .progress-card {
@@ -134,13 +135,10 @@
   font-size: 1.06rem;
 }
 .progress-title strong {
-  color: #1d4ed8;
+  color: var(--primary);
   font-size: 1.2rem;
 }
-.progress-card [data-slot="progress"] {
-  height: 7px;
-  margin: 12px 0 16px;
-}
+
 .metrics-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -195,14 +193,14 @@
 }
 .week .studied {
   background: var(--primary);
-  color: white;
+  color: var(--primary-foreground);
   text-decoration: underline;
 }
 .mode-cards,
 .section-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .mode-card,
 .section-card {
@@ -215,30 +213,19 @@
 }
 .mode-card > svg:first-child,
 .section-number {
-  background: #eaf1ff;
-  color: #1d4ed8;
+  background: var(--accent);
+  color: var(--primary);
   border-radius: 10px;
   width: 40px;
   height: 40px;
   padding: 9px;
   margin-bottom: 9px;
 }
-.mode-card:nth-child(2) > svg:first-child {
-  background: #f0edff;
-  color: #5943b8;
-}
-.mode-card:nth-child(3) > svg:first-child {
-  background: #e2f6f2;
-  color: #087664;
-}
-.mode-card:nth-child(4) > svg:first-child {
-  background: #fff2de;
-  color: #a1500f;
-}
+
 .mode-card > svg:last-child,
 .section-card > svg {
   width: 18px;
-  color: #536780;
+  color: var(--muted-foreground);
 }
 .mode-card > svg:last-child {
   position: absolute;
@@ -276,7 +263,68 @@
   margin-top: 4px;
 }
 :is(.mode-card, .section-card):hover {
-  border-color: #84adf8;
-  box-shadow: 0 5px 16px #1d4ed811;
+  border-color: var(--primary);
+  box-shadow: 0 5px 16px #27121814;
   transform: translateY(-2px);
+}
+
+.today-card {
+  border: 1px solid var(--border);
+}
+.mastery-ring,
+.mastery-ring span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.mastery-ring {
+  width: 66px;
+  height: 66px;
+}
+.mastery-ring span {
+  width: 54px;
+  height: 54px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.progress-title {
+  margin-bottom: 12px;
+}
+.review-list {
+  display: grid;
+  max-height: 100px;
+  overflow: auto;
+}
+.review-list button {
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--primary);
+}
+.review-list button:hover {
+  text-decoration: underline;
+}
+.mode-card:is(:hover, :focus-visible) > svg,
+.section-card:is(:hover, :focus-visible) .section-number,
+.ticket-row:is(:hover, :focus-visible) .ticket-row-number {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.mode-card > svg:last-child {
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+}
+@media (min-width: 768px) {
+  .mode-card {
+    grid-template-columns: auto 1fr;
+    column-gap: 16px;
+    align-items: center;
+    padding-right: 50px;
+  }
+  .mode-card > svg:first-child {
+    grid-row: span 2;
+    margin: 0;
+  }
 }

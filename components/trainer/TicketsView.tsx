@@ -5,10 +5,10 @@ import type { StudyContent, Ticket, ProgressState } from "@/lib/trainer-types";
 import { SectionSelect, SearchField } from "./StudyControls";
 
 function getRatingLabel(rating: number) {
-  if (rating === 3) return "Знаю";
-  if (rating === 2) return "Повторить";
-  if (rating === 1) return "Трудно";
-  return "Не начато";
+  if (rating === 3) return "Освоен 3/3";
+  if (rating === 2) return "В процессе · 2/3";
+  if (rating === 1) return "В процессе · 1/3";
+  return "Не начат";
 }
 
 function getRatingClass(rating: number) {
@@ -63,9 +63,9 @@ export function TicketsView({
         <SectionSelect sections={data.sections} value={section} onChange={setSection} />
         <select value={status} aria-label="Статус билета" onChange={(e) => setStatus(e.target.value)}>
           <option value="all">Все статусы</option>
-          <option value="new">Не начато</option>
-          <option value="learning">В работе</option>
-          <option value="known">Знаю</option>
+          <option value="new">Не начат</option>
+          <option value="learning">В процессе</option>
+          <option value="known">Освоен 3/3</option>
         </select>
       </div>
       <div className="result-line">

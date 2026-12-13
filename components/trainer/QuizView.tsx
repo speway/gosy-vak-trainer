@@ -1,5 +1,13 @@
 import * as React from "react";
-import { AlertTriangle, CheckCircle2, ArrowRight, Info, Shuffle, Trophy, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ArrowRight,
+  Info,
+  Shuffle,
+  Trophy,
+  XCircle,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -23,7 +31,7 @@ export function QuizView({
   const selected = answers[question?.id];
   const answered = !!selected;
   const selectedCorrect = selected === question?.correctId;
-  const selectedOption = question?.options.find((o) => o.id === selected);
+
   const sessionAnswered = Object.keys(answers).length;
   const sessionCorrect = pool.filter((q) => answers[q.id] === q.correctId).length;
   function start(value: string, mix = false) {
@@ -65,7 +73,8 @@ export function QuizView({
       choose(question.options[Number(e.key) - 1].id);
     }
     if (answered && (e.key === "ArrowRight" || e.key === "Enter")) {
-      if (e.key === "Enter" && e.target instanceof Element && e.target.closest("button,a")) return;
+      if (e.key === "Enter" && e.target instanceof Element && e.target.closest("button,a,summary"))
+        return;
       e.preventDefault();
       next();
     }
@@ -78,7 +87,11 @@ export function QuizView({
         <SeriesTitle hint="1–4 — ответ, Enter или → — далее" onKey={handle}>
           Верно {sessionCorrect} из {sessionAnswered}
         </SeriesTitle>
-        <SectionSelect sections={data.sections} value={section} onChange={(value) => start(value)} />
+        <SectionSelect
+          sections={data.sections}
+          value={section}
+          onChange={(value) => start(value)}
+        />
         <select
           aria-label="Перейти к заданию"
           value={questionIndex}
@@ -162,13 +175,12 @@ export function QuizView({
                   disabled={answered}
                   aria-pressed={isSelected}
                 >
-                  <span>{i + 1}</span>
+                  <span>{"ABCD"[i]}</span>
                   <span className="quiz-option-copy">
                     <strong>
                       {answered && isCorrect ? "Верно. " : isSelected ? "Ошибка. " : ""}
                       {option.text}
                     </strong>
-                    {answered ? <small>{option.feedback}</small> : null}
                   </span>
                   {answered && isCorrect ? <CheckCircle2 /> : isSelected ? <XCircle /> : null}
                 </button>
@@ -197,7 +209,6 @@ export function QuizView({
                   {selectedCorrect ? <CheckCircle2 /> : <AlertTriangle />}
                   <div>
                     <strong>{selectedCorrect ? "Точный выбор" : "Неверный ответ"}</strong>
-                    <p>{selectedOption?.feedback}</p>
                   </div>
                 </div>
                 <Button onClick={next}>
@@ -205,6 +216,24 @@ export function QuizView({
                   <ArrowRight />
                 </Button>
               </div>
+              {question.options.map((option, index) => (
+                <details
+                  className="rationale"
+                  key={question.id + option.id}
+                  open={option.id === selected || option.id === question.correctId}
+                >
+                  <summary>
+                    {"ABCD"[index]} ·{" "}
+                    {option.id === question.correctId
+                      ? "Верный ответ"
+                      : option.id === selected
+                        ? "Ваш ответ"
+                        : "Другой вариант"}
+                  </summary>
+                  <strong>{option.text}</strong>
+                  <p>{option.feedback}</p>
+                </details>
+              ))}
               <div className="quiz-explanation">
                 <p className="eyebrow">Разбор</p>
                 <p>{question.explanation}</p>

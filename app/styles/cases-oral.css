@@ -56,11 +56,11 @@
 .case-index-scroll button:hover,
 .case-index-scroll button.is-active {
   color: var(--ink);
-  background: #eff6ff;
+  background: var(--accent);
 }
 .case-index-scroll button.is-active {
   font-weight: 600;
-  color: #1d4ed8;
+  color: var(--primary);
 }
 .case-index-scroll button > span {
   font-family: var(--font-mono);
@@ -69,7 +69,7 @@
 }
 .case-index-scroll button svg {
   width: 15px;
-  color: #047857;
+  color: var(--green);
 }
 
 .case-workspace {
@@ -104,10 +104,10 @@
 .case-prompt {
   min-width: 0;
   padding: 22px 24px;
-  border-left: 4px solid #2563eb;
+  border-left: 4px solid var(--primary);
   border-radius: 0 12px 12px 0;
-  color: #334155;
-  background: #f8fafc;
+  color: var(--ink-soft);
+  background: var(--muted);
   font-family: var(--font-reading), Georgia, serif;
   font-size: 1.02rem;
   line-height: 1.72;
@@ -133,7 +133,7 @@
 .case-section-title > svg {
   width: 20px;
   flex: 0 0 auto;
-  color: #1d4ed8;
+  color: var(--primary);
 }
 .case-section-title h3,
 .case-section-title p {
@@ -164,8 +164,8 @@
   grid-template-columns: 26px minmax(0, 1fr);
   gap: 10px;
   border-radius: 10px;
-  color: #334155;
-  background: #f8fafc;
+  color: var(--ink-soft);
+  background: var(--muted);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -175,8 +175,8 @@
   height: 24px;
   place-items: center;
   border-radius: 7px;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--primary);
+  background: var(--accent);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -190,9 +190,9 @@
   align-items: flex-start;
   gap: 10px;
   border-radius: 10px;
-  color: #854d0e;
-  background: #fefce8;
-  border: 1px solid #fef08a;
+  color: var(--ink-soft);
+  background: var(--muted);
+  border: 1px solid var(--border);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -217,8 +217,8 @@
   align-items: flex-start;
   gap: 10px;
   border-radius: 8px;
-  color: #991b1b;
-  background: #fef2f2;
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 8%, var(--paper));
   font-size: 0.8rem;
   line-height: 1.45;
 }
@@ -273,7 +273,7 @@
   gap: 18px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #f8fafc;
+  background: var(--muted);
 }
 .timer-digits {
   min-width: 120px;
@@ -284,7 +284,7 @@
   color: var(--ink);
 }
 .timer-digits.is-finished {
-  color: #b91c1c;
+  color: var(--destructive);
 }
 .timer-presets {
   display: flex;
@@ -304,9 +304,9 @@
     color 160ms ease;
 }
 .timer-presets button.is-active {
-  border-color: #bfdbfe;
-  color: #1d4ed8;
-  background: #eff6ff;
+  border-color: var(--border);
+  color: var(--primary);
+  background: var(--accent);
 }
 .timer-actions {
   display: flex;
@@ -366,8 +366,8 @@
   gap: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  color: #475569;
-  background: #f8fafc;
+  color: var(--muted-foreground);
+  background: var(--muted);
   font-size: 0.82rem;
   line-height: 1.45;
   text-align: left;
@@ -380,22 +380,22 @@
   width: 22px;
   height: 22px;
   place-items: center;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
 }
 .oral-checklist button > span svg {
   width: 14px;
 }
 .oral-checklist button.is-checked {
-  border-color: #86efac;
-  color: #166534;
-  background: #f0fdf4;
+  border-color: var(--green);
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, var(--paper));
 }
 .oral-checklist button.is-checked > span {
-  border-color: #047857;
+  border-color: var(--green);
   color: #fff;
-  background: #047857;
+  background: #175b3e;
 }
 .oral-rating {
   margin-top: 22px;
@@ -415,4 +415,42 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.timer-panel .timer-digits {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 144px;
+  height: 144px;
+  font-size: 1.75rem;
+}
+.timer-digits svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 5;
+}
+.timer-actions,
+.timer-presets {
+  flex-wrap: wrap;
+}
+.case-accordion {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+.case-accordion [data-slot="accordion-item"],
+.archive-warning {
+  border: 0;
+}
+.scratchpad .draft {
+  margin-top: 4px;
+}
+
+.oral-rating small {
+  display: block;
+  color: var(--muted-foreground);
+  margin: 8px 0 12px;
 }

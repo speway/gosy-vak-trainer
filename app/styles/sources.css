@@ -4,15 +4,15 @@
   padding: 24px;
   align-items: flex-start;
   gap: 16px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--border);
   border-radius: 16px;
-  color: #1e3a8a;
-  background: #eff6ff;
+  color: var(--primary);
+  background: var(--accent);
 }
 .science-notice > svg {
   width: 24px;
   flex: 0 0 auto;
-  color: #1d4ed8;
+  color: var(--primary);
 }
 .science-notice h2,
 .science-notice p {
@@ -24,7 +24,7 @@
 }
 .science-notice p {
   margin-top: 6px;
-  color: #1e40af;
+  color: var(--primary);
   font-size: 0.85rem;
   line-height: 1.55;
 }
@@ -49,11 +49,11 @@
   flex: 0 0 auto;
 }
 .severity-ok > svg {
-  color: #047857;
+  color: var(--green);
 }
 .severity-low > svg,
 .severity-high > svg {
-  color: #92400e;
+  color: var(--ink-soft);
 }
 .audit-card h3,
 .audit-card p {
@@ -79,7 +79,7 @@
   box-shadow: var(--shadow-sm);
 }
 .source-table {
-  border: 1px solid var(--line);
+  overflow: hidden;
   border-radius: 12px;
 }
 .source-table-row {
@@ -89,7 +89,7 @@
   align-items: center;
   gap: 16px;
   border-bottom: 1px solid var(--line);
-  color: #475569;
+  color: var(--muted-foreground);
   font-size: 0.78rem;
 }
 .source-table-row:last-child {
@@ -101,7 +101,7 @@
 }
 .source-table-head {
   color: var(--muted-foreground);
-  background: #f8fafc;
+  background: var(--muted);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -112,7 +112,7 @@
   margin: 16px 0 0;
   padding: 0 0 0 18px;
   gap: 8px;
-  color: #475569;
+  color: var(--muted-foreground);
   font-size: 0.82rem;
   line-height: 1.55;
 }
