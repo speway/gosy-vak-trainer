@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   description:
     "70 экзаменационных билетов, 39 экспертных заданий, карточки, кейсы и тренажёр устного ответа на основе учебников и первоисточников по психологии.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: "/favicon.svg?v=5",
+    shortcut: "/favicon.svg?v=5",
   },
 };
 

@@ -18,9 +18,12 @@ export default function LoginPage() {
         <div className="sector-container sector-header-inner">
           <div className="sector-brand">
             <span className="sector-brand-mark" aria-hidden>
-              Ψ
+              Э
             </span>
-            <span className="sector-brand-title">Научный сектор · ТФ МГУ</span>
+            <span className="sector-brand-copy">
+              <span className="sector-brand-title">Экзаменариум</span>
+              <span className="sector-brand-subtitle">Подготовка к ГОСам и ВАК</span>
+            </span>
           </div>
           <ThemePicker />
         </div>

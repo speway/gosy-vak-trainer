@@ -32,7 +32,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(115deg, #501d29, #822f3d);
+  background: linear-gradient(125deg, #161f47, #2c3f84);
+  border: 1px solid rgba(237, 208, 133, 0.28);
   color: white;
 }
 .today-card,
@@ -80,8 +81,9 @@
 .ticket-kicker span {
   padding: 5px 10px;
   border-radius: 7px;
-  border: 1px solid #ffffff60;
-  background: #37132280;
+  border: 1px solid rgba(237, 208, 133, 0.55);
+  background: rgba(16, 22, 52, 0.65);
+  color: #f7e4b4;
   font-weight: 650;
 }
 .today-copy h2 {

@@ -12,19 +12,19 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f4ee;
-  --card: #fffcf7;
-  --foreground: #171c26;
-  --border: #e3ddd0;
-  --primary: #7c2d36;
-  --primary-foreground: #fffcf7;
-  --gold: #b07d2b;
-  --green: #1f6e4c;
-  --muted: #f1ece3;
-  --muted-foreground: #625e58;
-  --ink-soft: #423e3b;
+  --background: #f6f4ee;
+  --card: #fffdf8;
+  --foreground: #14192b;
+  --border: rgba(20, 25, 43, 0.13);
+  --primary: #24336b;
+  --primary-foreground: #fffdf8;
+  --gold: #c9973e;
+  --green: #1d684c;
+  --muted: #ece9df;
+  --muted-foreground: #52576b;
+  --ink-soft: #31374d;
   --destructive: #a02236;
-  --sidebar: #191c26;
+  --sidebar: #121833;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);

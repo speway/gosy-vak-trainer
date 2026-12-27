@@ -8,7 +8,7 @@
   flex-direction: column;
   justify-content: center;
   padding: 8vw 5vw;
-  background: linear-gradient(135deg, #6b1833, var(--sector-night));
+  background: linear-gradient(135deg, #21306b, var(--sector-night));
 }
 .login-card header .column-art {
   width: 88%;

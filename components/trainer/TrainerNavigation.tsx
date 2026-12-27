@@ -171,11 +171,11 @@ export function TrainerNavigation({
         <div className="sector-container sector-header-inner">
           <button className="sector-brand" onClick={() => go("overview")}>
             <span aria-hidden className="sector-brand-mark">
-              Ψ
+              Э
             </span>
             <span className="sector-brand-copy">
               <span className="sector-brand-title">Экзаменариум</span>
-              <span className="sector-brand-subtitle">Научный сектор · ТФ МГУ</span>
+              <span className="sector-brand-subtitle">Подготовка к ГОСам и ВАК</span>
             </span>
           </button>
           <nav className="sector-nav" aria-label="Режимы подготовки">

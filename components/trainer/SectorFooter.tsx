@@ -51,15 +51,15 @@ export function SectorFooter({ onModeChange }: { onModeChange: (mode: Mode) => v
       )}
       <footer className="sector-footer">
         <span className="sector-footer-mark" aria-hidden>
-          Ψ
+          Э
         </span>
         <div className="sector-container sector-footer-shell">
           <div className="sector-footer-top">
             <div>
               <h2>Экзаменариум</h2>
-              <p>Подготовка к государственным экзаменам по психологии</p>
+              <p>70 билетов, 35 практических кейсов, интервальное повторение и репетиция устного ответа</p>
             </div>
-            <span className="sector-footer-edition">TF MSU / 2026</span>
+            <span className="sector-footer-edition">EXAM HALL / 2026</span>
           </div>
           <div className="sector-footer-grid">
             <div>
@@ -84,23 +84,32 @@ export function SectorFooter({ onModeChange }: { onModeChange: (mode: Mode) => v
               </ul>
             </div>
             <div>
-              <h3>Контакты ТФ МГУ</h3>
+              <h3>Контакты</h3>
               <ul>
                 <li>
-                  <a href="https://msu.uz">Ташкентский филиал МГУ</a>
+                  <a href="https://msu.uz" target="_blank" rel="noreferrer">
+                    Ташкентский филиал МГУ
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
                 </li>
                 <li>
                   <a href="mailto:info@msu.uz">info@msu.uz</a>
                 </li>
                 <li>
-                  <a href="https://t.me/psy_msutf">@psy_msutf</a>
+                  <a href="https://t.me/psy_msutf" target="_blank" rel="noreferrer">
+                    @psy_msutf
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
                 </li>
               </ul>
             </div>
           </div>
           <div className="sector-footer-bottom">
-            <span>© 2026 Научный сектор · ТФ МГУ</span>
-            <a href="https://t.me/speway">spw · @speway</a>
+            <span>© 2026 Экзаменариум · Психология</span>
+            <a href="https://t.me/speway" target="_blank" rel="noreferrer">
+              spw · @speway
+              <ArrowUpRight aria-hidden="true" />
+            </a>
           </div>
         </div>
       </footer>
