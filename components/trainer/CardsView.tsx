@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useReviewQueue } from "@/hooks/use-review-queue";
 import * as React from "react";
 import { Brain, ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
@@ -14,6 +15,7 @@ export function CardsView({
   onRate,
   initialTicket,
 }: StudyProps & { onRate: RateTicket; initialTicket: Ticket | null }) {
+  const reduced = useReducedMotion();
   const [section, setSection] = React.useState("all");
   const [filter, setFilter] = React.useState("all");
   const isDue = useReviewQueue(progress);
@@ -123,36 +125,51 @@ export function CardsView({
           ref={stage}
           tabIndex={-1}
           aria-label={"Билет " + ticket.number}
-          className={`flashcard ${revealed ? "is-revealed" : ""}`}
+          className="flashcard"
         >
           <div className="flashcard-topline">
             <span>Билет {String(ticket.number).padStart(2, "0")}</span>
             <Badge variant="outline">{ticket.difficulty}</Badge>
           </div>
-          <div className="flip-stage" key={ticket.id}>
-            <div className="flashcard-front" inert={revealed}>
-              <p>{ticket.section}</p>
-              <h2>{ticket.title}</h2>
-              <div className="recall-prompt">
-                <Brain />
-                <span>
-                  Вспомните определение, авторов концепции, 3–5 ключевых тезисов и практический
-                  пример.
-                </span>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              className="flip-stage"
+              key={ticket.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, rotateY: revealed && !reduced ? 180 : 0 }}
+              exit={{ opacity: 0 }}
+              style={{ transformPerspective: 1400 }}
+              transition={{
+                opacity: { duration: reduced ? 0.08 : 0.18 },
+                rotateY: reduced
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 380, damping: 32 },
+              }}
+            >
+              <div className="flashcard-front" inert={revealed}>
+                <p>{ticket.section}</p>
+                <h2>{ticket.title}</h2>
+                <div className="recall-prompt">
+                  <Brain />
+                  <span>
+                    Вспомните определение, авторов концепции, 3–5 ключевых тезисов и практический
+                    пример.
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className="flashcard-back" inert={!revealed}>
-              <p className="flashcard-summary">{ticket.summary}</p>
-              <ol>
-                {ticket.keyPoints.slice(0, 5).map((point, pointIndex) => (
-                  <li key={`${ticket.id}-card-${pointIndex}`}>
-                    <span>{pointIndex + 1}</span>
-                    {point}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
+              <div className="flashcard-back" inert={!revealed}>
+                <p className="flashcard-summary">{ticket.summary}</p>
+                <ol>
+                  {ticket.keyPoints.slice(0, 5).map((point, pointIndex) => (
+                    <li key={`${ticket.id}-card-${pointIndex}`}>
+                      <span>{pointIndex + 1}</span>
+                      {point}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </motion.div>
+          </AnimatePresence>
           {revealed && (
             <Button
               variant="ghost"

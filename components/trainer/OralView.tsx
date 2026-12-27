@@ -1,3 +1,4 @@
+import { useEntrance } from "@/hooks/use-entrance";
 import { shuffled } from "@/lib/trainer-utils";
 import * as React from "react";
 import {
@@ -111,6 +112,7 @@ function Rehearsal({
   const review = progress.oralReview?.[ticket.id];
   const [checks, setChecks] = React.useState(review?.checks ?? [false, false, false]);
 
+  const arc = useEntrance<SVGCircleElement>(0);
   const activelyRunning = running && secondsLeft > 0;
   const deadline = React.useRef(0);
   React.useEffect(() => {
@@ -165,6 +167,7 @@ function Rehearsal({
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle cx="60" cy="60" r="55" stroke="var(--border)" />
               <circle
+                ref={arc}
                 cx="60"
                 cy="60"
                 r="55"

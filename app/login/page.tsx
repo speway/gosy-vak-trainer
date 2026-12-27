@@ -1,5 +1,4 @@
-import Image from "next/image";
-import column from "@/app/ionic.svg";
+import { LoginColumn } from "./LoginColumn";
 import { Suspense } from "react";
 import LoginForm from "./login-form";
 
@@ -13,15 +12,7 @@ export default function LoginPage() {
     <main className="login-page">
       <div className="login-card">
         <header>
-          <Image
-            className="column-art"
-            src={column}
-            alt=""
-            unoptimized
-            loading="eager"
-            width={310}
-            height={300}
-          />
+          <LoginColumn />
           <div className="brand-lockup">
             <span className="brand-mark" aria-hidden>
               Э

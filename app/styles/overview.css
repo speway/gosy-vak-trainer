@@ -109,6 +109,7 @@
   padding-inline: 18px;
 }
 .hero-actions button[data-variant="default"]:hover {
+  color: #601e2b;
   background: #f6dfb2;
 }
 .hero-actions button[data-variant="ghost"] {
@@ -116,6 +117,7 @@
   background: #37132195;
 }
 .hero-actions button[data-variant="ghost"]:hover {
+  color: white;
   background: #35111d;
 }
 .progress-card,
@@ -277,7 +279,13 @@
   place-items: center;
   border-radius: 50%;
 }
+.mastery-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
 .mastery-ring {
+  position: relative;
   width: 66px;
   height: 66px;
 }

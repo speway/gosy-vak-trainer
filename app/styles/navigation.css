@@ -1,3 +1,20 @@
+[data-sidebar="menu-button"],
+.mobile-bottom-nav button {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.mode-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--primary);
+  pointer-events: none;
+}
+.mobile-bottom-nav .mode-pill {
+  background: var(--accent);
+}
 [data-sidebar="sidebar"] {
   background: var(--sidebar);
   color: white;
@@ -41,7 +58,7 @@
   background: #38343b;
 }
 [data-sidebar="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--primary);
+  background: transparent;
   color: var(--primary-foreground);
   font-weight: 600;
 }

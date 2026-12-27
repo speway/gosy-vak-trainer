@@ -43,7 +43,9 @@ button[data-variant="outline"] {
   background: var(--paper);
   border-color: var(--input);
 }
+button[data-variant="ghost"]:hover,
 button[data-variant="outline"]:hover {
+  color: var(--ink);
   background: var(--accent);
   border-color: var(--primary);
 }

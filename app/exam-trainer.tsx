@@ -1,5 +1,7 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
+import { MasteryToast } from "@/components/trainer/MasteryToast";
 import { useReviewQueue } from "@/hooks/use-review-queue";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -41,6 +43,16 @@ function LoadingScreen() {
 }
 
 export default function ExamTrainer() {
+  return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.22, ease: "easeOut" }}>
+      <Trainer />
+    </MotionConfig>
+  );
+}
+
+function Trainer() {
+  const [mastery, setMastery] = React.useState(0);
+
   const [data, setData] = React.useState<StudyContent | null>(null);
   const [audit, setAudit] = React.useState<SourceAudit | null>(null);
   const [quizBank, setQuizBank] = React.useState<AdvancedQuizBank | null>(null);
@@ -49,6 +61,10 @@ export default function ExamTrainer() {
 
   const router = useRouter();
   const { progress, rateTicket, toggleSolvedCase, recordQuizAnswer, saveError } = useTrainerProgress();
+  function ratePractice(...args: Parameters<typeof rateTicket>) {
+    rateTicket(...args);
+    if (args[1] === 3) setMastery((count) => count + 1);
+  }
   const [section, setSection] = React.useState("all");
   const [startTicket, setStartTicket] = React.useState<Ticket | null>(null);
   const [selectedTicket, setSelectedTicket] = React.useState<Ticket | null>(null);
@@ -172,7 +188,7 @@ export default function ExamTrainer() {
                 <CardsView
                   data={data}
                   progress={progress}
-                  onRate={rateTicket}
+                  onRate={ratePractice}
                   initialTicket={startTicket}
                 />
               )}
@@ -188,7 +204,7 @@ export default function ExamTrainer() {
                   initialTicket={startTicket}
                   data={data}
                   progress={progress}
-                  onRate={rateTicket}
+                  onRate={ratePractice}
                   onOpenTicket={setSelectedTicket}
                 />
               )}
@@ -207,6 +223,7 @@ export default function ExamTrainer() {
           onRate={(rating) => rateTicket(selectedTicket, rating)}
         />
       )}
+      {mastery > 0 && <MasteryToast key={mastery} />}
     </SidebarProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import {
   AlertTriangle,
@@ -200,51 +201,62 @@ export function QuizView({
               {showHint ? <p>{question.hint}</p> : null}
             </div>
           ) : null}
-          {answered ? (
-            <div className="quiz-resolution" aria-live="polite">
-              <div
-                className={`quiz-feedback ${selectedCorrect ? "feedback-correct" : "feedback-wrong"}`}
+          <AnimatePresence>
+            {answered ? (
+              <motion.div
+                key={question.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="quiz-resolution"
+                aria-live="polite"
               >
-                <div>
-                  {selectedCorrect ? <CheckCircle2 /> : <AlertTriangle />}
+                <div
+                  className={`quiz-feedback ${selectedCorrect ? "feedback-correct" : "feedback-wrong"}`}
+                >
                   <div>
-                    <strong>{selectedCorrect ? "Точный выбор" : "Неверный ответ"}</strong>
+                    {selectedCorrect ? <CheckCircle2 /> : <AlertTriangle />}
+                    <div>
+                      <strong>{selectedCorrect ? "Точный выбор" : "Неверный ответ"}</strong>
+                    </div>
+                  </div>
+                  <Button onClick={next}>
+                    {sessionAnswered === pool.length ? "Начать новую серию" : "Следующее задание"}
+                    <ArrowRight />
+                  </Button>
+                </div>
+                {question.options.map((option, index) => (
+                  <motion.details
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.18, delay: index * 0.025 }}
+                    className="rationale"
+                    key={question.id + option.id}
+                    open={option.id === selected || option.id === question.correctId}
+                  >
+                    <summary>
+                      {"ABCD"[index]} ·{" "}
+                      {option.id === question.correctId
+                        ? "Верный ответ"
+                        : option.id === selected
+                          ? "Ваш ответ"
+                          : "Другой вариант"}
+                    </summary>
+                    <strong>{option.text}</strong>
+                    <p>{option.feedback}</p>
+                  </motion.details>
+                ))}
+                <div className="quiz-explanation">
+                  <p className="eyebrow">Разбор</p>
+                  <p>{question.explanation}</p>
+                  <div className="quiz-sources" aria-label="Источники задания">
+                    {question.sources.map((source) => (
+                      <span key={`${question.id}-${source}`}>{source}</span>
+                    ))}
                   </div>
                 </div>
-                <Button onClick={next}>
-                  {sessionAnswered === pool.length ? "Начать новую серию" : "Следующее задание"}
-                  <ArrowRight />
-                </Button>
-              </div>
-              {question.options.map((option, index) => (
-                <details
-                  className="rationale"
-                  key={question.id + option.id}
-                  open={option.id === selected || option.id === question.correctId}
-                >
-                  <summary>
-                    {"ABCD"[index]} ·{" "}
-                    {option.id === question.correctId
-                      ? "Верный ответ"
-                      : option.id === selected
-                        ? "Ваш ответ"
-                        : "Другой вариант"}
-                  </summary>
-                  <strong>{option.text}</strong>
-                  <p>{option.feedback}</p>
-                </details>
-              ))}
-              <div className="quiz-explanation">
-                <p className="eyebrow">Разбор</p>
-                <p>{question.explanation}</p>
-                <div className="quiz-sources" aria-label="Источники задания">
-                  {question.sources.map((source) => (
-                    <span key={`${question.id}-${source}`}>{source}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </article>
       )}
     </section>

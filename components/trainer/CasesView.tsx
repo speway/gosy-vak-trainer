@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { AlertTriangle, CheckCircle2, ChevronRight, ChevronLeft, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -231,18 +232,26 @@ export function CasesView({
             <AccordionItem value="archive">
               <AccordionTrigger>Архивный вариант решения</AccordionTrigger>
               <AccordionContent>
-                <div className="archive-warning">
-                  <AlertTriangle />
-                  <p>
-                    Это материал исходного сборника, а не единственно верный ответ. Проверяйте
-                    логику, этику и актуальность методов.
-                  </p>
-                </div>
-                <div className="archive-solution answer-prose">
-                  {selectedCase.archiveSolution.split("\n\n").map((paragraph, index) => (
-                    <p key={`${selectedCase.id}-solution-${index}`}>{paragraph}</p>
-                  ))}
-                </div>
+                <AnimatePresence>
+                  <motion.div
+                    key={selectedCase.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <div className="archive-warning">
+                      <AlertTriangle />
+                      <p>
+                        Это материал исходного сборника, а не единственно верный ответ. Проверяйте
+                        логику, этику и актуальность методов.
+                      </p>
+                    </div>
+                    <div className="archive-solution answer-prose">
+                      {selectedCase.archiveSolution.split("\n\n").map((paragraph, index) => (
+                        <p key={`${selectedCase.id}-solution-${index}`}>{paragraph}</p>
+                      ))}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="risks">

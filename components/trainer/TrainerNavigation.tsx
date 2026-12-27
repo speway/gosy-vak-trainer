@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import {
   BookOpen,
   Brain,
@@ -144,6 +145,9 @@ export function TrainerNavigation({
                         setOpenMobile(false);
                       }}
                     >
+                      {mode === item.id && (
+                        <motion.i aria-hidden layoutId="sidebar-mode" className="mode-pill" />
+                      )}
                       <Icon />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
@@ -241,6 +245,9 @@ export function MobileNavigation({
               className={mode === item.id ? "is-active" : ""}
               onClick={() => onModeChange(item.id)}
             >
+              {mode === item.id && (
+                <motion.i aria-hidden layoutId="mobile-mode" className="mode-pill" />
+              )}
               <Icon />
               <span>{item.shortLabel}</span>
             </button>
