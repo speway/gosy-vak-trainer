@@ -138,7 +138,8 @@
 .progress-card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 6px;
   padding: 22px 24px;
 }
 .progress-title h2 {

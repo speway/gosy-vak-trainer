@@ -4,14 +4,27 @@
 html {
   background: var(--canvas);
   scroll-padding-block: 20px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 body {
   min-height: 100dvh;
   margin: 0;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+  overflow-x: clip;
   overflow-wrap: break-word;
   word-break: normal;
+  line-height: 1.62;
+}
+button,
+a,
+select,
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 button,
 select {

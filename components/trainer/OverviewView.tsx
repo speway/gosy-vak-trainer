@@ -1,6 +1,8 @@
 import { ReadinessTrace } from "./ReadinessTrace";
 import { RetentionCurve } from "./RetentionCurve";
 import { AuthorCompass } from "./AuthorCompass";
+import { ExamCountdown } from "./ExamCountdown";
+import { TheoryDuelMatrix } from "./TheoryDuelMatrix";
 import { useEntrance } from "@/hooks/use-entrance";
 import { AnimatePresence, motion } from "motion/react";
 import { useReviewQueue } from "@/hooks/use-review-queue";
@@ -183,7 +185,9 @@ export function OverviewView({
             onModeChange={onModeChange}
           />
         </div>
+        <ExamCountdown known={known} total={data.tickets.length} due={due.length} />
         <AuthorCompass tickets={data.tickets} onOpenTicket={onOpenTicket} />
+        <TheoryDuelMatrix tickets={data.tickets} onOpenTicket={onOpenTicket} />
         <section>
           <h2>Режимы тренировки</h2>
           <div className="mode-cards">

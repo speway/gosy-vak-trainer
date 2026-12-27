@@ -1,5 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#24336b" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1326" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: "Экзаменариум — подготовка к ГОСам по психологии",
