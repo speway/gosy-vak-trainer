@@ -7,16 +7,18 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
+import { SectorFooter } from "@/components/trainer/SectorFooter";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Mode, StudyContent, SourceAudit, AdvancedQuizBank, Ticket } from "@/lib/trainer-types";
+import type {
+  Mode,
+  StudyContent,
+  SourceAudit,
+  AdvancedQuizBank,
+  Ticket,
+} from "@/lib/trainer-types";
 import { useTrainerProgress } from "@/hooks/use-trainer-progress";
 import { useExamTools } from "@/hooks/use-exam-tools";
-import {
-  TrainerNavigation,
-  MobileNavigation,
-  PageHeading,
-} from "@/components/trainer/TrainerNavigation";
+import { TrainerNavigation, PageHeading } from "@/components/trainer/TrainerNavigation";
 import { OverviewView } from "@/components/trainer/OverviewView";
 import { TicketsView } from "@/components/trainer/TicketsView";
 import { TicketDialog } from "@/components/trainer/TicketDialog";
@@ -60,7 +62,8 @@ function Trainer() {
   const [mode, setMode] = React.useState<Mode>("overview");
 
   const router = useRouter();
-  const { progress, rateTicket, toggleSolvedCase, recordQuizAnswer, saveError } = useTrainerProgress();
+  const { progress, rateTicket, toggleSolvedCase, recordQuizAnswer, saveError } =
+    useTrainerProgress();
   function ratePractice(...args: Parameters<typeof rateTicket>) {
     rateTicket(...args);
     if (args[1] === 3) setMastery((count) => count + 1);
@@ -69,18 +72,21 @@ function Trainer() {
   const [startTicket, setStartTicket] = React.useState<Ticket | null>(null);
   const [selectedTicket, setSelectedTicket] = React.useState<Ticket | null>(null);
   const [sequence, setSequence] = React.useState<Ticket[] | null>(null);
-  const changeMode = React.useCallback((next: Mode, ticket: Ticket | null = null, filter = "all") => {
-    setStartTicket(ticket);
-    setSection(filter);
-    setSelectedTicket(null);
-    setSequence(null);
-    setMode(next);
-  }, []);
+  const changeMode = React.useCallback(
+    (next: Mode, ticket: Ticket | null = null, filter = "all") => {
+      setStartTicket(ticket);
+      setSection(filter);
+      setSelectedTicket(null);
+      setSequence(null);
+      setMode(next);
+    },
+    [],
+  );
   useExamTools(data, progress, changeMode, setSelectedTicket);
   React.useEffect(() => {
     const frame = requestAnimationFrame(() => {
       if (!document.querySelector('[role="dialog"]'))
-        document.getElementById("study")?.focus({ preventScroll: true });
+        document.getElementById("main-content")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     });
     return () => cancelAnimationFrame(frame);
@@ -144,21 +150,18 @@ function Trainer() {
   }
 
   return (
-    <SidebarProvider defaultOpen style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
-      <a className="skip" href="#study">
-        К учебному материалу
+    <>
+      <a className="sector-skip-link" href="#main-content">
+        Перейти к содержимому
       </a>
-      <Sidebar variant="sidebar" collapsible="icon" className="app-sidebar">
-        <TrainerNavigation
-          mode={mode}
-          onModeChange={changeMode}
-          counts={{ due: dueCount, cases: data ? data.cases.length - progress.solvedCases.length : 0 }}
-          onLogout={handleLogout}
-        />
-      </Sidebar>
-      <SidebarInset className="app-main">
-        <MobileNavigation mode={mode} onModeChange={changeMode} />
-        <div id="study" tabIndex={-1} className="app-content">
+      <TrainerNavigation
+        mode={mode}
+        onModeChange={changeMode}
+        due={dueCount}
+        onLogout={handleLogout}
+      />
+      <main id="main-content" tabIndex={-1} className="app-main">
+        <div className="app-content sector-container">
           {saveError && <p role="alert">Не удалось сохранить прогресс в этом браузере.</p>}
           {!data || !quizBank ? (
             <LoadingScreen />
@@ -193,7 +196,12 @@ function Trainer() {
                 />
               )}
               {mode === "quiz" && (
-                <QuizView data={data} bank={quizBank} progress={progress} onAnswer={recordQuizAnswer} />
+                <QuizView
+                  data={data}
+                  bank={quizBank}
+                  progress={progress}
+                  onAnswer={recordQuizAnswer}
+                />
               )}
               {mode === "cases" && (
                 <CasesView data={data} progress={progress} onToggleSolved={toggleSolvedCase} />
@@ -212,7 +220,8 @@ function Trainer() {
             </>
           )}
         </div>
-      </SidebarInset>
+      </main>
+      <SectorFooter onModeChange={changeMode} />
       {data && selectedTicket && (
         <TicketDialog
           ticket={selectedTicket}
@@ -224,6 +233,6 @@ function Trainer() {
         />
       )}
       {mastery > 0 && <MasteryToast key={mastery} />}
-    </SidebarProvider>
+    </>
   );
 }

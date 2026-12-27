@@ -1,14 +1,5 @@
 import type { Metadata } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
-import { Lora } from "next/font/google";
 import "./globals.css";
-
-const reading = Lora({
-  subsets: ["cyrillic", "latin"],
-  variable: "--font-reading",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Экзаменариум — подготовка к ГОСам по психологии",
@@ -26,25 +17,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ru"
-      data-theme="hall"
-      suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} ${reading.variable}`}
-    >
+    <html lang="ru" data-theme="hall" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
           try {
-            if (localStorage.getItem("examarium-theme") === "night-study")
-              document.documentElement.dataset.theme = "night-study";
+            const theme = localStorage.getItem("examarium-theme"); if (["hall","night-study","high-contrast"].includes(theme))
+              document.documentElement.dataset.theme = theme;
           } catch {}
         `,
           }}
         />
       </head>
-      <body className={`${GeistSans.className} antialiased`}>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

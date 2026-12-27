@@ -1,14 +1,14 @@
 .login-card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--sector-header-h));
 }
 .login-card header {
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 8vw 5vw;
-  background: radial-gradient(ellipse at bottom right, #653040, transparent 72%), #191923;
+  background: linear-gradient(135deg, #6b1833, var(--sector-night));
 }
 .login-card header .column-art {
   width: 88%;
@@ -49,7 +49,7 @@
   padding: 36px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--sector-radius);
   box-shadow: var(--shadow-lg);
 }
 .login-form [role="alert"] {
@@ -106,4 +106,30 @@
   text-align: center;
   color: var(--muted-foreground);
   font-size: 0.825rem;
+}
+
+.login-page .login-card h1 {
+  color: var(--sector-print);
+  font-weight: 400;
+}
+.login-page .login-form h2 {
+  margin: 12px 0 22px;
+}
+.login-form [role="alert"]:empty {
+  display: none;
+}
+.login-page .login-input button {
+  width: 44px;
+  height: 44px;
+}
+.login-page .login-input input {
+  padding-right: 52px;
+}
+[data-theme="high-contrast"] .login-card header,
+[data-theme="high-contrast"] .today-card {
+  background: black;
+  border: 1px solid white;
+}
+[data-theme="high-contrast"] .column-art {
+  display: none;
 }

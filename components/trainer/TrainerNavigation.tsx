@@ -1,52 +1,238 @@
+"use client";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Sun, Moon, Contrast, Check, Menu, X, ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
-import {
-  BookOpen,
-  Brain,
-  Layers,
-  LayoutDashboard,
-  Moon,
-  Sun,
-  LogOut,
-  Mic,
-  Puzzle,
-  ShieldCheck,
-  X,
-  Menu,
-} from "lucide-react";
 import type { Mode } from "@/lib/trainer-types";
-import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-  useSidebar,
-} from "@/components/ui/sidebar";
-const NAV_ITEMS: {
-  id: Mode;
-  label: string;
-  shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: "overview", label: "Обзор", shortLabel: "Обзор", icon: LayoutDashboard },
-  { id: "tickets", label: "Билеты", shortLabel: "Билеты", icon: BookOpen },
-  { id: "cards", label: "Карточки", shortLabel: "Карточки", icon: Layers },
-  { id: "quiz", label: "Экспертный тест", shortLabel: "Тест", icon: Brain },
-  { id: "cases", label: "Кейсы", shortLabel: "Кейсы", icon: Puzzle },
-  { id: "oral", label: "Устный ответ", shortLabel: "Ответ", icon: Mic },
-  { id: "sources", label: "Источники и качество", shortLabel: "Источники", icon: ShieldCheck },
-];
 
-const MOBILE_NAV_ITEMS = NAV_ITEMS.filter(
-  (item) => item.id !== "overview" && item.id !== "sources",
-);
-
+export const labels = {
+  overview: "Обзор",
+  tickets: "Билеты",
+  cards: "Карточки",
+  quiz: "Тест",
+  cases: "Кейсы",
+  oral: "Устный ответ",
+  sources: "Источники",
+};
+const themes = [
+  ["hall", "Светлая", Sun],
+  ["night-study", "Ночная", Moon],
+  ["high-contrast", "Высокий контраст", Contrast],
+] as const;
+function subscribe(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+export function ThemePicker({ inline = false }: { inline?: boolean }) {
+  const theme = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.theme,
+    () => "hall",
+  );
+  const [, name, Icon] = themes.find((t) => t[0] === theme) ?? themes[0];
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function outside(e: PointerEvent) {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+  function dismiss() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  return (
+    <div
+      ref={wrap}
+      className="sector-theme-wrap"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") dismiss();
+      }}
+    >
+      {!inline && (
+        <button
+          ref={trigger}
+          className="sector-dropdown-trigger"
+          aria-label={"Тема оформления, " + name}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon size={19} />
+          <ChevronDown size={15} />
+        </button>
+      )}
+      {(open || inline) && (
+        <div
+          role="group"
+          aria-label="Тема оформления"
+          className={inline ? "sector-drawer-controls" : "sector-dropdown-panel"}
+        >
+          {themes.map(([id, label, Symbol]) => (
+            <button
+              key={id}
+              className="sector-dropdown-item"
+              aria-pressed={theme === id}
+              onClick={() => {
+                document.documentElement.dataset.theme = id;
+                try {
+                  localStorage.setItem("examarium-theme", id);
+                } catch {
+                  /* session only */
+                }
+                dismiss();
+              }}
+            >
+              <Symbol size={18} />
+              {label}
+              {theme === id && <Check size={16} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+export function TrainerNavigation({
+  mode,
+  onModeChange,
+  due,
+  onLogout,
+}: {
+  mode: Mode;
+  onModeChange: (m: Mode) => void;
+  due: number;
+  onLogout: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const el = dialog.current!;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    const background = document.querySelectorAll<HTMLElement>("main,footer");
+    background.forEach((n) => (n.inert = true));
+    root.style.overflow = "hidden";
+    el.showModal();
+    const wide = matchMedia("(min-width:1120px)");
+    function close() {
+      el.close();
+    }
+    wide.addEventListener("change", close);
+    return () => {
+      wide.removeEventListener("change", close);
+      root.style.overflow = overflow;
+      background.forEach((n) => (n.inert = false));
+      el.close();
+    };
+  }, [open]);
+  function go(m: Mode) {
+    setOpen(false);
+    onModeChange(m);
+    window.scrollTo(0, 0);
+  }
+  function links(mobile = false) {
+    return (Object.keys(labels) as Mode[]).map((m) => (
+      <button
+        key={m}
+        className={mobile ? undefined : "sector-nav-link"}
+        aria-current={mode === m ? "page" : undefined}
+        onClick={() => go(m)}
+      >
+        {labels[m]}
+        {m === "cards" && <span className="sector-nav-badge">{due}</span>}
+        {!mobile && mode === m && (
+          <motion.span layoutId="exam-nav" className="sector-nav-indicator" />
+        )}
+      </button>
+    ));
+  }
+  const logout = (
+    <button
+      className="sector-chip-cta"
+      onClick={() => {
+        dialog.current?.close();
+        onLogout();
+      }}
+    >
+      Выйти
+    </button>
+  );
+  return (
+    <>
+      <header className="sector-header">
+        <div className="sector-container sector-header-inner">
+          <button className="sector-brand" onClick={() => go("overview")}>
+            <span aria-hidden className="sector-brand-mark">
+              Ψ
+            </span>
+            <span className="sector-brand-copy">
+              <span className="sector-brand-title">Экзаменариум</span>
+              <span className="sector-brand-subtitle">Научный сектор · ТФ МГУ</span>
+            </span>
+          </button>
+          <nav className="sector-nav" aria-label="Режимы подготовки">
+            {links()}
+          </nav>
+          <div className="sector-desktop-utils">
+            <ThemePicker />
+            {logout}
+          </div>
+          <button
+            className="sector-burger-btn"
+            aria-expanded={open}
+            aria-controls="modes"
+            aria-label="Открыть меню"
+            onClick={() => setOpen(true)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <dialog
+        id="modes"
+        ref={dialog}
+        aria-label="Меню"
+        className="sector-drawer"
+        onClose={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key !== "Tab") return;
+          const buttons = e.currentTarget.querySelectorAll("button");
+          const first = buttons[0],
+            last = buttons[buttons.length - 1];
+          if (e.target === (e.shiftKey ? first : last)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+          }
+        }}
+      >
+        <div className="sector-drawer-overlay" onClick={() => dialog.current?.close()} />
+        <div className="drawer-heading">
+          Экзаменариум
+          <button
+            className="sector-burger-btn"
+            aria-label="Закрыть меню"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <nav aria-label="Режимы подготовки" className="sector-drawer-links">
+          {links(true)}
+        </nav>
+        <ThemePicker inline />
+        {logout}
+      </dialog>
+    </>
+  );
+}
 const MODE_META: Record<Mode, { eyebrow: string; title: string; description: string }> = {
   overview: {
     eyebrow: "Центр подготовки",
@@ -86,183 +272,12 @@ const MODE_META: Record<Mode, { eyebrow: string; title: string; description: str
   },
 };
 
-export function TrainerNavigation({
-  mode,
-  onModeChange,
-  counts,
-  onLogout,
-}: {
-  mode: Mode;
-  onModeChange: (mode: Mode) => void;
-  counts: { due: number; cases: number };
-  onLogout: () => void;
-}) {
-  const { setOpenMobile, isMobile, open, toggleSidebar } = useSidebar();
-
-  return (
-    <>
-      <SidebarHeader className="sidebar-brand">
-        <button
-          className="brand-lockup"
-          type="button"
-          onClick={() => {
-            onModeChange("overview");
-            setOpenMobile(false);
-          }}
-          aria-label="Открыть обзор"
-        >
-          <span className="brand-mark" aria-hidden="true">
-            Э
-          </span>
-          <span>
-            <strong>Экзаменариум</strong>
-            <small>ГОС · психология</small>
-          </span>
-        </button>
-        {isMobile && (
-          <button aria-label="Закрыть меню" onClick={toggleSidebar}>
-            <X />
-          </button>
-        )}
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Режим подготовки</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton
-                      size="lg"
-                      isActive={mode === item.id}
-                      tooltip={item.label}
-                      aria-label={item.label}
-                      aria-current={mode === item.id ? "page" : undefined}
-                      onClick={() => {
-                        onModeChange(item.id);
-                        setOpenMobile(false);
-                      }}
-                    >
-                      {mode === item.id && (
-                        <motion.i aria-hidden layoutId="sidebar-mode" className="mode-pill" />
-                      )}
-                      <Icon />
-                      <span>{item.label}</span>
-                    </SidebarMenuButton>
-                    {item.id === "cards" && counts.due > 0 ? (
-                      <SidebarMenuBadge>{counts.due}</SidebarMenuBadge>
-                    ) : null}
-                    {item.id === "cases" && counts.cases > 0 ? (
-                      <SidebarMenuBadge>{counts.cases}</SidebarMenuBadge>
-                    ) : null}
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter>
-        <div className="sidebar-note">
-          <strong>Учебная база</strong>
-          <span>70 билетов · 35 кейсов</span>
-          <span>39 экспертных заданий</span>
-        </div>
-        <button
-          className="theme-switch"
-          aria-label="Переключить тему"
-          onClick={() => {
-            const root = document.documentElement;
-            const theme = root.dataset.theme === "night-study" ? "hall" : "night-study";
-            root.dataset.theme = theme;
-            try {
-              localStorage.setItem("examarium-theme", theme);
-            } catch {
-              // Keep the theme for this page when storage is disabled.
-            }
-          }}
-        >
-          <span>
-            <Moon /> Тёмная тема
-          </span>
-          <span>
-            <Sun /> Светлая тема
-          </span>
-        </button>
-        <div className="sidebar-auth-row">
-          <button onClick={onLogout} aria-label="Выйти">
-            <LogOut />
-            <span>Выйти</span>
-          </button>
-          {!isMobile && (
-            <SidebarTrigger
-              aria-label={open ? "Свернуть меню" : "Развернуть меню"}
-              aria-expanded={open}
-            />
-          )}
-        </div>
-      </SidebarFooter>
-    </>
-  );
-}
-
-export function MobileNavigation({
-  mode,
-  onModeChange,
-}: {
-  mode: Mode;
-  onModeChange: (mode: Mode) => void;
-}) {
-  const { toggleSidebar, openMobile } = useSidebar();
-  return (
-    <>
-      <div className="mobile-topbar">
-        <button
-          onClick={() => onModeChange("overview")}
-          className="brand-lockup"
-          aria-label="Обзор"
-        >
-          <span className="brand-mark">Э</span>
-          <strong>Экзаменариум</strong>
-        </button>
-        <button className="mobile-menu-button" onClick={toggleSidebar} aria-expanded={openMobile}>
-          <Menu />
-          Меню
-        </button>
-      </div>
-      <nav className="mobile-bottom-nav" aria-label="Основная навигация">
-        {MOBILE_NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              type="button"
-              key={item.id}
-              aria-label={item.label}
-              aria-current={mode === item.id ? "page" : undefined}
-              className={mode === item.id ? "is-active" : ""}
-              onClick={() => onModeChange(item.id)}
-            >
-              {mode === item.id && (
-                <motion.i aria-hidden layoutId="mobile-mode" className="mode-pill" />
-              )}
-              <Icon />
-              <span>{item.shortLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </>
-  );
-}
 export function PageHeading({ mode }: { mode: Mode }) {
   const meta = MODE_META[mode];
   return (
     <header className="page-heading">
       <div>
-        <p className="eyebrow">{meta.eyebrow}</p>
+        <p className="sector-eyebrow">{meta.eyebrow}</p>
         <h1>{meta.title}</h1>
         {meta.description && <p>{meta.description}</p>}
       </div>

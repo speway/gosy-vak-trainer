@@ -1,3 +1,4 @@
+import { RetentionSummary } from "./RetentionCurve";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useReviewQueue } from "@/hooks/use-review-queue";
 import * as React from "react";
@@ -68,6 +69,12 @@ export function CardsView({
   return (
     <section className="cards-layout">
       <aside className="study-control-card">
+        <RetentionSummary
+          known={data.tickets.filter((t) => progress.ratings[t.id] === 3).length}
+          learning={data.tickets.filter((t) => [1, 2].includes(progress.ratings[t.id])).length}
+          due={data.tickets.filter((t) => isDue(t.id)).length}
+          total={data.tickets.length}
+        />
         <p className="eyebrow">Колода</p>
         <SeriesTitle hint="Пробел — перевернуть · 1 / 2 / 3 — оценить" onKey={handle}>
           {ticket ? `Карточка ${index + 1} из ${queue.length}` : "Колода пуста"}

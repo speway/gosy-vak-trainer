@@ -54,6 +54,7 @@ export default function LoginForm() {
 
   return (
     <form className="login-form" onSubmit={handleSubmit}>
+      <div className="sector-eyebrow">Доступ к материалам</div>
       <h2>Вход в тренажёр</h2>
       <div role="alert">
         {error && <AlertCircle />}
@@ -89,6 +90,7 @@ export default function LoginForm() {
           type="button"
           onClick={() => setShowPassword(!showPassword)}
           aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+          aria-pressed={showPassword}
           aria-controls="password"
         >
           {showPassword ? <EyeOff /> : <Eye />}

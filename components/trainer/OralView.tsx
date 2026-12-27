@@ -1,3 +1,4 @@
+import { OralMindMap } from "./OralMindMap";
 import { useEntrance } from "@/hooks/use-entrance";
 import { shuffled } from "@/lib/trainer-utils";
 import * as React from "react";
@@ -73,13 +74,16 @@ export function OralView({ data, initialTicket, ...props }: OralProps) {
         </Button>
       </div>
       {ticket ? (
-        <Rehearsal
-          {...props}
-          key={ticket.id}
-          ticket={ticket}
-          plan={plans[ticket.id] ?? ""}
-          onPlan={(text) => setPlans({ ...plans, [ticket.id]: text })}
-        />
+        <>
+          <Rehearsal
+            {...props}
+            key={ticket.id}
+            ticket={ticket}
+            plan={plans[ticket.id] ?? ""}
+            onPlan={(text) => setPlans({ ...plans, [ticket.id]: text })}
+          />
+          <OralMindMap key={"map" + ticket.id} ticket={ticket} />
+        </>
       ) : (
         <div className="empty-state">
           Неизученных билетов нет

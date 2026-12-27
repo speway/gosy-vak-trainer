@@ -1,3 +1,5 @@
+import { ReadinessTrace } from "./ReadinessTrace";
+import { RetentionCurve } from "./RetentionCurve";
 import { useEntrance } from "@/hooks/use-entrance";
 import { AnimatePresence, motion } from "motion/react";
 import { useReviewQueue } from "@/hooks/use-review-queue";
@@ -49,6 +51,13 @@ export function OverviewView({
     .sort((a, b) => (progress.reviewAt?.[a.id] ?? 0) - (progress.reviewAt?.[b.id] ?? 0));
   const nextTicket =
     due[0] ?? data.tickets.find((ticket) => !progress.ratings[ticket.id]) ?? data.tickets[0];
+  const heroTitle =
+    nextTicket.shortTitle &&
+    nextTicket.title.startsWith(nextTicket.shortTitle) &&
+    nextTicket.title.length > nextTicket.shortTitle.length &&
+    !/[\s.,;!?—-]/.test(nextTicket.title[nextTicket.shortTitle.length])
+      ? nextTicket.title
+      : nextTicket.shortTitle || nextTicket.title;
   const percentage = Math.round((known / data.tickets.length) * 100);
   const quizAccuracy = progress.quizAnswered
     ? Math.round((progress.quizCorrect / progress.quizAnswered) * 100)
@@ -81,7 +90,7 @@ export function OverviewView({
                 <Clock />
                 {nextTicket.estimatedMinutes} мин
               </div>
-              <h2>{nextTicket.shortTitle || nextTicket.title}</h2>
+              <h2>{heroTitle}</h2>
               <p>{nextTicket.section}</p>
               <div className="hero-actions">
                 <Button onClick={() => onOpenTicket(nextTicket)}>
@@ -158,6 +167,20 @@ export function OverviewView({
               <small>На сегодня повторений нет</small>
             )}
           </section>
+        </div>
+        <div className="study-insights">
+          <RetentionCurve
+            known={known}
+            learning={learning}
+            due={due.length}
+            total={data.tickets.length}
+          />
+          <ReadinessTrace
+            data={data}
+            progress={progress}
+            due={due.length}
+            onModeChange={onModeChange}
+          />
         </div>
         <section>
           <h2>Режимы тренировки</h2>
