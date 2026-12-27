@@ -86,7 +86,7 @@
 }
 .today-copy h2 {
   font:
-    600 clamp(1.65rem, 2.45vw, 2.4rem)/1.22 var(--font-reading),
+    600 clamp(1.25rem, 2.6vw, 2.4rem)/1.22 var(--font-reading),
     Georgia,
     serif;
   letter-spacing: -0.025em;
