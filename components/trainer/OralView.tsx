@@ -1,4 +1,5 @@
 import { OralMindMap } from "./OralMindMap";
+import { CommissionSimulator } from "./CommissionSimulator";
 import { useEntrance } from "@/hooks/use-entrance";
 import { shuffled } from "@/lib/trainer-utils";
 import * as React from "react";
@@ -83,6 +84,11 @@ export function OralView({ data, initialTicket, ...props }: OralProps) {
             onPlan={(text) => setPlans({ ...plans, [ticket.id]: text })}
           />
           <OralMindMap key={"map" + ticket.id} ticket={ticket} />
+          <CommissionSimulator
+            data={data}
+            onOpenTicket={props.onOpenTicket}
+            onSelectTicket={(t) => setSelected(t)}
+          />
         </>
       ) : (
         <div className="empty-state">
