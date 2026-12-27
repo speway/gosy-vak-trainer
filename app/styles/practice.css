@@ -78,8 +78,8 @@
 .flashcard {
   position: relative;
   display: flex;
-  min-height: 520px;
-  padding: clamp(28px, 4.5vw, 52px);
+  min-height: 430px;
+  padding: clamp(22px, 3.2vw, 40px);
   flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -122,10 +122,10 @@
 .flashcard-front h2 {
   max-width: 860px;
   margin: 0;
-  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.45rem, 2.7vw, 2.25rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
   color: var(--ink);
 }
 .recall-prompt {

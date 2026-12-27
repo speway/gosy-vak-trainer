@@ -259,10 +259,10 @@
   position: relative;
   z-index: 1;
   max-width: 920px;
-  margin: 18px 0 28px;
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  margin: 10px 0 18px;
+  font-size: clamp(1.3rem, 2.2vw, 1.95rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -391,6 +391,11 @@
   border-color: var(--green);
   color: var(--green);
   background: color-mix(in srgb, var(--green) 8%, var(--paper));
+}
+[data-theme="night-study"] .oral-checklist button.is-checked {
+  border-color: #4ebe8e;
+  color: #86efac;
+  background: rgba(78, 190, 142, 0.14);
 }
 .oral-checklist button.is-checked > span {
   border-color: var(--green);

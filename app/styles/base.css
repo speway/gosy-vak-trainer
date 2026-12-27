@@ -10,7 +10,8 @@ body {
   margin: 0;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 button,
 select {
@@ -98,6 +99,7 @@ h2,
 h3 {
   text-wrap: pretty;
   font-weight: 700;
+  word-spacing: normal;
   letter-spacing: -0.025em;
   line-height: 1.25;
 }

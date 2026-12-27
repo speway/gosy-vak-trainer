@@ -63,7 +63,7 @@
   flex: none;
   width: 18px;
 }
-@media (max-width: 767px) {
+@media (max-width: 960px) {
   .login-card {
     grid-template-columns: 100%;
     grid-template-rows: auto 1fr;
