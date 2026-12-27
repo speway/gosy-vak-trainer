@@ -98,6 +98,12 @@
   max-width: 68%;
   color: #f8e9dc;
 }
+@media (max-width: 640px) {
+  .today-copy h2,
+  .today-copy p {
+    max-width: 100%;
+  }
+}
 .hero-actions {
   margin-top: 26px;
   justify-content: flex-start;
