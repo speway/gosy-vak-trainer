@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import type { Mode } from "@/lib/trainer-types";
+import { CurrentYear } from "./CurrentYear";
 import { labels } from "./TrainerNavigation";
 
 const labs = [
@@ -59,7 +60,9 @@ export function SectorFooter({ onModeChange }: { onModeChange: (mode: Mode) => v
               <h2>Экзаменариум</h2>
               <p>70 билетов, 35 практических кейсов, интервальное повторение и репетиция устного ответа</p>
             </div>
-            <span className="sector-footer-edition">EXAM HALL / 2026</span>
+            <span className="sector-footer-edition">
+              EXAM HALL / <CurrentYear />
+            </span>
           </div>
           <div className="sector-footer-grid">
             <div>
@@ -105,7 +108,9 @@ export function SectorFooter({ onModeChange }: { onModeChange: (mode: Mode) => v
             </div>
           </div>
           <div className="sector-footer-bottom">
-            <span>© 2026 Экзаменариум · Психология</span>
+            <span>
+              © <CurrentYear /> Экзаменариум · Психология
+            </span>
             <a href="https://t.me/speway" target="_blank" rel="noreferrer">
               spw · @speway
               <ArrowUpRight aria-hidden="true" />
